@@ -1,6 +1,11 @@
 # 荣誉数据（SU）—— 全站唯一数据源
 # 每条成绩一组 [[years.entries]]，名次写在 [[years.entries.badges]] 里；
 # 页面渲染 badge 的 en 字段（英文名次），label 是中文原文。
+# 同一赛事的不同阶段（线上/线下、预赛/决赛）如果时间、地点不同，
+# 请拆成多条 [[years.entries]]，阶段写进 event，badge 里不再重复；
+# 如果合成一条（如「华山杯（决赛 / 初赛）」），badge 里才需要写 (Finals)/(Quals)。
+# 同一 entry 的多个 badge 会在页面并排显示，并共用这一条的时间 / 地点，
+# 不会自动按阶段拆开。
 
 [[hosted]]
 year = 2026
@@ -48,15 +53,27 @@ url = "https://mp.weixin.qq.com/s/i2TVTPmRy3urZ88EahkE0g"
 year = 2026
 
 [[years.entries]]
-event = "第十届“强网杯”全国网络安全挑战赛"
+event = "第十届“强网杯”全国网络安全挑战赛线上赛"
 date = "2026.10.31–11.01"
 sort = "2026.10.31"
 location = "Online"
 source = "https://qiangwangbei.com/"
 
 [[years.entries.badges]]
-label = "线上赛三等奖"
-en = "3rd Prize (Online)"
+label = "三等奖（第29名）"
+en = "3rd Prize (29th)"
+tone = "bronze"
+
+[[years.entries]]
+event = "第十届“强网杯”全国网络安全挑战赛线下赛"
+date = "2026.11.28–11.29"
+sort = "2026.11.28"
+location = "郑州"
+source = "https://qiangwangbei.com/"
+
+[[years.entries.badges]]
+label = "三等奖（第21名）"
+en = "3rd Prize (21st)"
 tone = "bronze"
 
 [[years.entries]]
@@ -130,7 +147,7 @@ source = "https://ctftime.org/event/2952/"
 
 [[years.entries.badges]]
 label = "预赛冠军"
-en = "1st (Quals)"
+en = "1st"
 tone = "gold"
 
 [[years.entries]]
