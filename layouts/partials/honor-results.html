@@ -1,0 +1,36 @@
+{{- /*
+  荣誉名次渲染：text 是数据里唯一的展示文案，tone 只决定层级/颜色。
+  同一赛事有多个阶段时，result.stage 会显示成名次前的小标签。
+  🏆 冠军 / ★ 一等奖·金奖 / 🥈 亚军 / 🥉 季军；三等奖、铜奖、排名不加快捷图标。
+*/ -}}
+{{- range $idx, $result := . -}}
+  {{- $text := $result.text | default "" -}}
+  {{- if not $text -}}
+    {{- errorf "honor-results: 有一条 result 缺少 text" -}}
+  {{- end -}}
+  {{- $tone := $result.tone | default "rank" -}}
+  {{- if not (in (slice "gold" "silver" "bronze" "rank") $tone) -}}
+    {{- errorf "honor-results: %q 的 tone 必须是 gold / silver / bronze / rank，当前是 %q" $text $tone -}}
+  {{- end -}}
+  {{- $kind := "rank" -}}
+  {{- if eq $tone "gold" -}}
+    {{- if or (in $text "冠军") (in $text "第一") -}}
+      {{- $kind = "champion" -}}
+    {{- else -}}
+      {{- $kind = "first" -}}
+    {{- end -}}
+  {{- else if eq $tone "silver" -}}
+    {{- $kind = "second" -}}
+  {{- else if eq $tone "bronze" -}}
+    {{- if or (in $text "季军") (in $text "第三") -}}
+      {{- $kind = "third" -}}
+    {{- else -}}
+      {{- $kind = "prize" -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if gt $idx 0 -}}<span class="honor-result__sep" aria-hidden="true">/</span>{{- end -}}
+  <span class="honor-result honor-result--{{ $kind }}">
+    {{- with $result.stage }}<span class="honor-result__stage">{{ . }}</span>{{ end -}}
+    {{- if eq $kind "champion" }}🏆 {{ else if eq $kind "first" }}★ {{ else if eq $kind "second" }}🥈 {{ else if eq $kind "third" }}🥉 {{ end }}{{ $text -}}
+  </span>
+{{- end -}}

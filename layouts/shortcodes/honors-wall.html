@@ -1,110 +1,131 @@
 {{- /*
   荣誉墙 /page/honors/
   ------------------------------------------------------------------
-  版式参考 r3kapig「Selected Awards」：一张紧凑表，赛事名 + 名次同行，
-  右侧一列是「地点 · 时间」；第 1 名冠以 🏆。
-  时间单元格本身链接到参考来源（data/honors.yaml 里的 source 字段），
-  所以每一条成绩都能点开核验。
+  数据在 data/honors.toml，一条记录 = 一个赛事；同一届比赛的预赛/决赛、
+  线上/线下、不同赛道都合并成一条，阶段写在 result.stage 里。
+  页面按 sort 自动归年、倒序排列。
 
-  回滚：把 content/page/honors.md 里的 {{< honors-wall >}}
-        改成 {{< honors-wall variant="classic" >}} 即回到旧版版式
-        （旧版模板在 layouts/partials/honors-wall-classic.html）。
+  版式：左侧年份轴 + 右侧成绩行；冠军行有金色节点。
 */ -}}
-{{- $variant := .Get "variant" | default "awards" -}}
-{{- if eq $variant "classic" -}}
-  {{- partial "honors-wall-classic.html" . -}}
-{{- else -}}
 
 {{- $honors := hugo.Data.honors -}}
-{{- $years := $honors.years | default (slice) -}}
-{{- $rows := slice -}}
-{{- range $years -}}
-  {{- $year := .year -}}
-  {{- range .entries -}}
-    {{- $gold := false -}}
-    {{- $champ := false -}}
-    {{- range .badges -}}
-      {{- if eq (.tone | default "rank") "gold" -}}
-        {{- $gold = true -}}
-        {{- $champ = true -}}
-      {{- end -}}
-    {{- end -}}
-    {{- $date := .date | default "" -}}
-    {{- $skey := .sort | default (printf "%v.00.00" $year) -}}
-    {{- $rows = $rows | append (dict
-          "year" $year
-          "event" .event
-          "badges" .badges
-          "gold" $champ
-          "date" $date
-          "location" (.location | default "")
-          "source" (.source | default "")
-          "skey" $skey) -}}
-  {{- end -}}
+{{- $entries := $honors.entries | default (slice) -}}
+{{- if not $entries -}}
+  {{- errorf "honors-wall: data/honors.toml 里没有 [[entries]]，请检查数据文件" -}}
 {{- end -}}
+
+{{- $rows := slice -}}
+{{- $seq := 0 -}}
+{{- range $entries -}}
+  {{- $seq = add $seq 1 -}}
+  {{- $event := .event | default "" -}}
+  {{- if not $event -}}
+    {{- errorf "honors-wall: 第 %d 条缺少 event" $seq -}}
+  {{- end -}}
+
+  {{- $skey := .sort | default "" -}}
+  {{- if not $skey -}}
+    {{- errorf "honors-wall: %q 缺少 sort（格式 YYYY.MM.DD）" $event -}}
+  {{- end -}}
+  {{- if not (findRE `^\d{4}\.\d{2}\.\d{2}$` $skey) -}}
+    {{- errorf "honors-wall: %q 的 sort 应为 YYYY.MM.DD，当前是 %q" $event $skey -}}
+  {{- end -}}
+
+  {{- $results := .results | default (slice) -}}
+  {{- if not $results -}}
+    {{- errorf "honors-wall: %q 缺少 [[entries.results]]" $event -}}
+  {{- end -}}
+
+  {{- $year := substr $skey 0 4 -}}
+  {{- if and .date (ge (len .date) 4) (ne (substr .date 0 4) $year) -}}
+    {{- errorf "honors-wall: %q 的 date 年份（%s）和 sort 年份（%s）不一致" $event (substr .date 0 4) $year -}}
+  {{- end -}}
+
+  {{- $gold := false -}}
+  {{- range $results -}}
+    {{- if eq (.tone | default "rank") "gold" -}}
+      {{- $gold = true -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- $isodate := replace $skey "." "-" -}}
+  {{- if hasSuffix $skey ".00.00" -}}
+    {{- $isodate = substr $skey 0 4 -}}
+  {{- else if hasSuffix $skey ".00" -}}
+    {{- $isodate = substr $isodate 0 7 -}}
+  {{- end -}}
+
+  {{- $rows = $rows | append (dict
+        "year" $year
+        "skey" $skey
+        "isodate" $isodate
+        "event" $event
+        "stage" (.stage | default "")
+        "date" (.date | default "")
+        "location" (.location | default "")
+        "source" (.source | default "")
+        "results" $results
+        "gold" $gold
+      ) -}}
+{{- end -}}
+
 {{- $rows = sort $rows "skey" "desc" -}}
 
-<section class="awards" data-filter="all">
-  <div class="awards-toolbar">
-    <div class="awards-filter" role="tablist" aria-label="筛选成绩">
-      <button type="button" class="awards-filter__btn is-active" data-filter="all" aria-pressed="true">全部</button>
-      <button type="button" class="awards-filter__btn" data-filter="gold" aria-pressed="false">冠军</button>
-    </div>
-  </div>
-
-  <table class="awards-table">
-      <tbody>
-        {{- $prevYear := 0 -}}
-        {{- range $rows -}}
-          {{- if ne (.year | int) $prevYear -}}
-            <tr class="awards-tick"><td colspan="2"><span class="awards-tick__year">{{ .year }}</span></td></tr>
-            {{- $prevYear = .year | int -}}
-          {{- end -}}
-          <tr class="awards-row"{{ if .gold }} data-gold="1"{{ end }}>
-            <td class="awards-event">
-              <span class="awards-event__name">{{ .event }}</span><span class="awards-event__result">{{ partial "honor-result-awards.html" .badges }}</span>
-            </td>
-            <td class="awards-when">
-              {{- $label := .date | default (printf "%v" .year) -}}
-              <span{{ if not .date }} title="具体时间 / 地点待补"{{ end }}>{{ with .location }}<span class="awards-when__place">{{ . }}</span>{{ end }}<span class="awards-when__date">{{ $label }}</span></span>
-            </td>
-          </tr>
-        {{- end -}}
-      </tbody>
-  </table>
-</section>
-<script>
-(function () {
-  var root = document.currentScript && document.currentScript.previousElementSibling;
-  if (!root || !root.classList.contains('awards')) {
-    root = document.querySelector('.awards');
-  }
-  if (!root) return;
-  var buttons = root.querySelectorAll('.awards-filter__btn');
-  var rows = root.querySelectorAll('.awards-row');
-  function apply(mode) {
-    buttons.forEach(function (btn) {
-      var on = btn.getAttribute('data-filter') === mode;
-      btn.classList.toggle('is-active', on);
-      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-    rows.forEach(function (row) {
-      row.hidden = !(mode === 'all' || row.getAttribute('data-gold') === '1');
-    });
-    root.querySelectorAll('.awards-tick').forEach(function (tick) {
-      var el = tick.nextElementSibling, keep = false;
-      while (el && !el.classList.contains('awards-tick')) {
-        if (el.classList.contains('awards-row') && !el.hidden) { keep = true; break; }
-        el = el.nextElementSibling;
-      }
-      tick.hidden = !keep;
-    });
-  }
-  buttons.forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      apply(btn.getAttribute('data-filter'));
-    });
-  });
-})();
-</script>
+{{- $years := slice -}}
+{{- range $rows -}}
+  {{- if not (in $years .year) -}}
+    {{- $years = $years | append .year -}}
+  {{- end -}}
 {{- end -}}
+
+{{- $yearRows := slice -}}
+{{- range $years -}}
+  {{- $yearRows = $yearRows | append (dict "year" . "count" (len (where $rows "year" .))) -}}
+{{- end -}}
+{{- $yearRows = sort $yearRows "year" "desc" -}}
+
+<section class="honors-board">
+  <div class="honors-board__list">
+    {{- range $yearRows -}}
+      {{- $year := .year -}}
+      <section class="honors-board__year" data-year="{{ $year }}">
+        <header class="honors-board__year-head">
+          <h2 class="honors-board__year-label">{{ $year }}</h2>
+          <span class="honors-board__year-count">{{ .count }} 项</span>
+        </header>
+        <div class="honors-board__rows">
+          {{- range where $rows "year" $year -}}
+            {{- $rowEvent := .event -}}
+            <article class="honors-board__row{{ if .gold }} is-gold{{ end }}{{ if gt (len .results) 1 }} has-multiple{{ end }}">
+              <div class="honors-board__main">
+                <h3 class="honors-board__title">
+                  {{- if .source -}}
+                    <a class="honors-board__event" href="{{ .source }}" target="_blank" rel="noopener noreferrer">{{ .event }}</a>
+                  {{- else -}}
+                    <span class="honors-board__event">{{ .event }}</span>
+                  {{- end -}}
+                  {{- with .stage }}<span class="honors-board__stage">{{ . }}</span>{{ end -}}
+                </h3>
+                <p class="honors-board__meta">
+                  {{- if .date -}}
+                    <time datetime="{{ .isodate }}">{{ .date }}</time>
+                  {{- else -}}
+                    <span class="honors-board__muted">时间待补</span>
+                  {{- end -}}
+                  {{- with .location -}}
+                    <span class="honors-board__dot" aria-hidden="true">·</span><span>{{ . }}</span>
+                  {{- end -}}
+                  {{- with .source -}}
+                    <span class="honors-board__dot" aria-hidden="true">·</span>
+                    <a class="honors-board__source" href="{{ . }}" target="_blank" rel="noopener noreferrer" aria-label="打开 {{ $rowEvent }} 的来源">来源 ↗</a>
+                  {{- end -}}
+                </p>
+              </div>
+              <div class="honors-board__results">{{ partial "honor-results.html" .results }}</div>
+            </article>
+          {{- end -}}
+        </div>
+      </section>
+    {{- end -}}
+  </div>
+</section>

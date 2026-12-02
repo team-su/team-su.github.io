@@ -1829,6 +1829,319 @@ a.honors-hosted__row:hover .honors-hosted__name { color: var(--color-gold); }
   .awards-when { text-align: left; margin-top: 2px; }
 }
 
+/* ============================================================
+   Honors board — sticky year rail + compact award rows
+   ============================================================ */
+
+.honors-board {
+  margin: 0;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.honors-board__list {
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+}
+
+.honors-board__year {
+  display: grid;
+  grid-template-columns: 5.25rem minmax(0, 1fr);
+  gap: 0 1.5rem;
+  align-items: start;
+}
+
+.honors-board__year-head {
+  position: sticky;
+  top: calc(var(--header-height) + 20px);
+  align-self: start;
+  padding-top: 1px;
+}
+
+.prose-page__body .honors-board__year-label,
+.article__content .honors-board__year-label {
+  margin: 0;
+  padding: 0;
+  border: none;
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--color-heading);
+}
+
+.honors-board__year-count {
+  display: block;
+  margin-top: 7px;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  color: var(--color-text-secondary);
+}
+
+.honors-board__rows {
+  border-left: 1px solid var(--color-border);
+  padding-left: 1.5rem;
+}
+
+.honors-board__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(8rem, max-content);
+  gap: 4px 22px;
+  align-items: start;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.honors-board__row:first-child {
+  padding-top: 2px;
+}
+
+.honors-board__row:last-child {
+  border-bottom: none;
+}
+
+.honors-board__row.has-multiple {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.honors-board__row.has-multiple .honors-board__results {
+  justify-content: flex-start;
+  margin-top: 2px;
+  text-align: left;
+}
+
+.honors-board__row::before {
+  content: "";
+  position: absolute;
+  left: calc(-1.5rem - 4px);
+  top: 1.28rem;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-border);
+  box-shadow: 0 0 0 3px var(--color-bg);
+  transition: background var(--t-fast);
+}
+
+.honors-board__row:first-child::before {
+  top: 0.45rem;
+}
+
+.honors-board__row.is-gold::before {
+  background: var(--color-gold);
+}
+
+.honors-board__main {
+  min-width: 0;
+}
+
+.prose-page__body .honors-board__title,
+.article__content .honors-board__title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 3px 8px;
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--color-text);
+}
+
+.prose-page__body .honors-board__event,
+.article__content .honors-board__event {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.prose-page__body .honors-board__event:hover,
+.article__content .honors-board__event:hover {
+  color: var(--color-link);
+}
+
+.honors-board__stage {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--color-text-secondary);
+  background: var(--color-surface);
+  white-space: nowrap;
+}
+
+.prose-page__body .honors-board__meta,
+.article__content .honors-board__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  margin: 4px 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.honors-board__dot {
+  color: var(--color-border);
+}
+
+.prose-page__body .honors-board__meta time,
+.article__content .honors-board__meta time,
+.prose-page__body .honors-board__meta > span,
+.article__content .honors-board__meta > span {
+  white-space: nowrap;
+}
+
+.honors-board__muted {
+  color: var(--color-text-secondary);
+}
+
+.prose-page__body .honors-board__source,
+.article__content .honors-board__source {
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--color-border);
+}
+
+.prose-page__body .honors-board__source:hover,
+.article__content .honors-board__source:hover {
+  color: var(--color-link);
+  border-bottom-color: currentColor;
+}
+
+.honors-board__results {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 3px 6px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.65;
+}
+
+.honor-result {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+.honor-result__stage {
+  color: var(--color-text-secondary);
+  font-size: 0.66rem;
+}
+
+.honor-result__stage::after {
+  content: "·";
+  margin-left: 3px;
+  color: var(--color-border);
+}
+
+.honor-result--champion {
+  color: var(--color-gold);
+  font-weight: 600;
+}
+
+.honor-result--first {
+  color: var(--color-gold);
+}
+
+.honor-result--second {
+  color: var(--color-silver);
+}
+
+.honor-result--third {
+  color: var(--color-bronze);
+}
+
+.honor-result--prize {
+  color: var(--color-bronze);
+}
+
+.honor-result--rank {
+  color: var(--color-text-secondary);
+}
+
+.honor-result__sep {
+  color: var(--color-border);
+  font-size: 0.7rem;
+}
+
+@media (max-width: 768px) {
+  .honors-board__list {
+    gap: 28px;
+  }
+
+  .honors-board__year {
+    display: block;
+  }
+
+  .honors-board__year-head {
+    position: static;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0 0 8px;
+  }
+
+  .prose-page__body .honors-board__year-label,
+  .article__content .honors-board__year-label {
+    font-size: 1.1rem;
+  }
+
+  .honors-board__year-count {
+    margin: 0;
+  }
+
+  .honors-board__rows {
+    border-left: none;
+    padding-left: 0;
+  }
+
+  .honors-board__row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    padding: 12px 0;
+  }
+
+  .honors-board__row:first-child {
+    padding-top: 4px;
+  }
+
+  .honors-board__row::before {
+    display: none;
+  }
+
+  .honors-board__results {
+    justify-content: flex-start;
+    text-align: left;
+  }
+}
+
+@media (max-width: 360px) {
+  .honors-board__results {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+
+  .honor-result__sep {
+    display: none;
+  }
+}
+
 .team-button {
   display: inline-block;
   padding: 10px 24px;
