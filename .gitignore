@@ -2,3 +2,7 @@
 public/
 resources/
 .hugo_build.lock
+
+# Pagefind
+.cache/
+static/pagefind/

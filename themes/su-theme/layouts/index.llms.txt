@@ -1,0 +1,37 @@
+{{- /* llms.txt：给 LLM 爬虫的站点地图（home outputs 里的 LLMS 格式触发） */ -}}
+{{- $pages := where site.RegularPages "Section" "in" site.Params.mainSections -}}
+{{- $pages = $pages.ByLastmod.Reverse -}}
+{{- $pageLines := slice -}}
+{{- range (slice "archives" "active-members" "pioneers" "about" "honors") -}}
+  {{- $p := site.GetPage (printf "/page/%s" .) -}}
+  {{- with $p -}}
+    {{- $desc := "" -}}
+    {{- with .Description }}{{ $desc = printf ": %s" (. | plainify | chomp) }}{{ end -}}
+    {{- $pageLines = $pageLines | append (printf "- [%s](%s)%s" .Title .Permalink $desc) -}}
+  {{- end -}}
+{{- end -}}
+{{- with site.GetPage "/tags" -}}
+  {{- $pageLines = $pageLines | append (printf "- [Tags](%s): 所有文章使用过的标签" .Permalink) -}}
+{{- end -}}
+{{- $postLines := slice -}}
+{{- range first 40 $pages -}}
+  {{- $desc := "" -}}
+  {{- with .Description }}{{ $desc = printf ": %s" (. | plainify | chomp) }}{{ end -}}
+  {{- $postLines = $postLines | append (printf "- [%s](%s)%s" .Title .Permalink $desc) -}}
+{{- end -}}
+# {{ site.Title }}
+
+> {{ site.Params.homeDescription }}
+
+Team SU（su-team）的 CTF 比赛 WriteUp 与战队档案归档。正文以中文撰写，包含 Web / Pwn / Reverse / Crypto / Misc 各方向题目解析。
+
+## Pages
+{{ delimit $pageLines "\n" }}
+
+## Recent posts
+{{ delimit $postLines "\n" }}
+
+## Feeds
+- [RSS]({{ "rss.xml" | absURL }}): 最新文章
+- [Sitemap]({{ "sitemap.xml" | absURL }}): 全站页面
+- [Archives]({{ "page/archives/" | absURL }}): 完整文章列表

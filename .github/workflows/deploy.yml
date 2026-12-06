@@ -42,6 +42,15 @@ jobs:
           HUGO_CACHEDIR: /tmp/hugo_cache
           HUGO_PROCESS_WEBP: "1"
 
+      # 搜索索引必须在 hugo 构建之后、发布之前生成（Pagefind 直接扫 public/）。
+      - name: Build Pagefind index
+        run: |
+          set -euo pipefail
+          VERSION=1.4.0
+          ASSET="pagefind-v${VERSION}-x86_64-unknown-linux-musl.tar.gz"
+          curl -fsSL "https://github.com/Pagefind/pagefind/releases/download/v${VERSION}/${ASSET}" | tar -xz -C /tmp
+          /tmp/pagefind --site public
+
       - uses: peaceiris/actions-gh-pages@v4.1.0
         with:
           deploy_key: ${{ secrets.DEPLOY_KEY }}

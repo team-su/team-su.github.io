@@ -1,5 +1,6 @@
 {{ define "shell" }} page-shell--list{{ end }}
 {{ define "main" }}
+{{ partial "breadcrumb.html" (dict "crumbs" (slice) "current" "Archives") }}
 <section class="archives">
   <header class="archives__header">
     <h1 class="archives__title" style="view-transition-name: vt-archives">Archives</h1>
@@ -11,7 +12,7 @@
 
   {{ range $byYear }}
   <div class="archives__year-group">
-    <h2 class="archives__year">{{ .Key }}</h2>
+    <h2 class="archives__year">{{ .Key }} <span class="archives__year-count">{{ len .Pages }}</span></h2>
     <ul class="post-rows">
       {{ range .Pages }}
         {{ partial "post_row.html" (dict "page" .) }}

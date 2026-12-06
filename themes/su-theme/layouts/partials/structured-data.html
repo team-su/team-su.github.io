@@ -1,0 +1,45 @@
+{{- /* 结构化数据：首页 WebSite，文章页 BlogPosting。 */ -}}
+{{- $authorName := .Site.Params.author.name | default .Site.Title -}}
+{{- $author := dict "@type" "Person" "name" $authorName -}}
+{{- with .Site.Params.author.website }}{{ $author = merge $author (dict "url" .) }}{{ end -}}
+{{- $logoURL := "" -}}
+{{- with .Site.Params.logo -}}
+  {{- $img := partial "get-static-image.html" . -}}
+  {{- if $img }}{{ $logoURL = $img.Permalink }}{{ else }}{{ $logoURL = . | absURL }}{{ end -}}
+{{- end -}}
+
+{{- if .IsHome -}}
+  {{- $data := dict
+    "@context" "https://schema.org"
+    "@type" "WebSite"
+    "name" .Site.Title
+    "url" .Site.BaseURL
+    "description" (.Site.Params.homeDescription | default .Site.Title)
+    "inLanguage" (.Site.Language.Lang | default "en")
+  -}}
+  <script type="application/ld+json">{{ $data | jsonify | safeJS }}</script>
+{{- else if and .IsPage (in .Site.Params.mainSections .Section) -}}
+  {{- $data := dict
+    "@context" "https://schema.org"
+    "@type" "BlogPosting"
+    "headline" .Title
+    "url" .Permalink
+    "mainEntityOfPage" (dict "@type" "WebPage" "@id" .Permalink)
+    "author" (slice $author)
+    "datePublished" (.Date.Format "2006-01-02T15:04:05Z07:00")
+  -}}
+  {{- with .Lastmod -}}
+    {{- $data = merge $data (dict "dateModified" (.Format "2006-01-02T15:04:05Z07:00")) -}}
+  {{- end -}}
+  {{- with .Description | default .Params.subtitle -}}
+    {{- $data = merge $data (dict "description" (. | plainify)) -}}
+  {{- end -}}
+  {{- with $logoURL -}}
+    {{- $data = merge $data (dict "image" .) -}}
+    {{- $data = merge $data (dict "publisher" (dict "@type" "Organization" "name" $.Site.Title "logo" (dict "@type" "ImageObject" "url" .))) -}}
+  {{- end -}}
+  {{- with .Params.tags -}}
+    {{- $data = merge $data (dict "keywords" (delimit . ", ")) -}}
+  {{- end -}}
+  <script type="application/ld+json">{{ $data | jsonify | safeJS }}</script>
+{{- end -}}

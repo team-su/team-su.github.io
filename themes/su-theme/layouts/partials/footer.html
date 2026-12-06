@@ -50,20 +50,19 @@ document.addEventListener("DOMContentLoaded", function() {
 </script>
 {{- end }}
 
-{{- $needsArticleJs := $.Scratch.Get "needsArticleJs" -}}
-{{- if not $needsArticleJs -}}
-  {{- if .IsPage -}}
-    {{- $raw := .RawContent -}}
-    {{- $needsArticleJs = or (in $raw "```") (in $raw "![]") (in $raw "<img") (in $raw "<pre") -}}
-  {{- end -}}
-{{- end -}}
-{{- if $needsArticleJs -}}
-  {{- with resources.Get "js/article.js" -}}
-    {{- $js := . | minify | fingerprint -}}
-<script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" crossorigin="anonymous"></script>
-  {{- end -}}
-{{- end -}}
-{{- with resources.Get "js/nav-transition.js" -}}
-  {{- $navjs := . | minify | fingerprint -}}
-<script defer src="{{ $navjs.RelPermalink }}" integrity="{{ $navjs.Data.Integrity }}" crossorigin="anonymous"></script>
-{{- end -}}
+{{- /* 站点脚本（照搬参考主题的分包方式）：
+       基础 = theme + search；文章页追加 post + toc-fade；不同 target 名避免 Hugo 资源缓存串味 */ -}}
+{{ $js := slice
+  (resources.Get "js/theme.js")
+  (resources.Get "js/nav.js")
+}}
+{{ if eq (.Site.Params.features.search | default "pagefind") "pagefind" }}
+  {{ $js = $js | append (resources.Get "js/search.js") }}
+{{ end }}
+{{ $target := "js/main.js" }}
+{{ if .IsPage }}
+  {{ $js = $js | append (resources.Get "js/post.js") (resources.Get "js/toc-fade.js") }}
+  {{ $target = "js/main-page.js" }}
+{{ end }}
+{{ $js = $js | resources.Concat $target | minify | fingerprint }}
+<script src="{{ $js.RelPermalink }}" defer></script>

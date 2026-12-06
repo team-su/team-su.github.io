@@ -1,0 +1,28 @@
+{{ define "shell" }} page-shell--list{{ end }}
+{{ define "main" }}
+{{ $tagsPage := site.GetPage "/tags" }}
+{{ $tagsHref := relURL "tags/" }}
+{{ with $tagsPage }}{{ $tagsHref = .RelPermalink }}{{ end }}
+{{ $paginator := .Paginate .Pages.ByDate.Reverse }}
+{{ $current := .Title }}
+{{ if gt $paginator.PageNumber 1 }}{{ $current = printf "%s (%d)" .Title $paginator.PageNumber }}{{ end }}
+
+{{ partial "breadcrumb.html" (dict "crumbs" (slice (dict "label" "Tags" "href" $tagsHref)) "current" $current) }}
+
+<section class="page-list">
+  <header class="page-list__header">
+    <h1 class="page-list__title" style="view-transition-name: {{ partial "vt-name.html" . }}">#{{ .Title }}</h1>
+    <p class="page-list__desc">{{ len .Pages }} {{ cond (eq (len .Pages) 1) "post" "posts" }} with this tag</p>
+  </header>
+
+  <ul class="post-rows">
+    {{ range $paginator.Pages }}
+      {{ partial "post_row.html" (dict "page" . "showSub" true) }}
+    {{ end }}
+  </ul>
+
+  {{ if gt $paginator.TotalPages 1 }}
+    {{ partial "pagination.html" . }}
+  {{ end }}
+</section>
+{{ end }}

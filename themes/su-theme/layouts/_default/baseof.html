@@ -2,14 +2,21 @@
 <html lang="{{ .Lang }}">
 <head>
   {{ partial "head.html" . }}
+  <script type="speculationrules">
+    {
+      "prerender": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }]
+    }
+  </script>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
   <div class="page-shell{{ block "shell" . }} page-shell--prose{{ end }}">
     {{ partial "nav.html" . }}
-    <main>
+    <main id="main-content">
       {{ block "main" . }}{{ end }}
     </main>
     {{ partial "footer.html" . }}
   </div>
+  {{ partial "search-overlay.html" . }}
 </body>
 </html>

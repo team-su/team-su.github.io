@@ -4,11 +4,16 @@ title = "su-team"
 theme = "su-theme"
 timeZone = "Asia/Shanghai"
 timeout = "60m"
+enableRobotsTXT = true
 
 [markup]
   [markup.goldmark]
     [markup.goldmark.renderer]
       unsafe = true
+    # 让 ```lang {file="app.py"} 这类围栏属性透传给 render-codeblock
+    [markup.goldmark.parser.attribute]
+      block = true
+      title = true
   [markup.tableOfContents]
     endLevel = 6
     ordered = false
@@ -19,6 +24,9 @@ timeout = "60m"
     guessSyntax = false
     style = "github"
     noClasses = false
+
+[pagination]
+  pagerSize = 10
 
 [Params]
   mainSections = ["post"]
@@ -32,21 +40,23 @@ timeout = "60m"
   ]
   logo = "img/SU.png"
   favicon = "img/SU.png"
+  ogImage = "img/SU.png"
   dateFormat = "January 2, 2006"
-  commit = false
-  rss = false
-  showRelatedPosts = false
-  selfHosted = true
   readingTime = true
   wordCount = true
-  useHLJS = false
-  socialShare = false
-  delayDisqus = true
-  articleEyebrow = "SU TEAM ARCHIVE"
-  articleLead = "Writeups, reports, and battle notes from the team."
-  footerTagline = "Built for team archives and competition writeups."
-  footerSubline = "Minimal noise, high signal, and fast navigation."
+  selfHosted = true
   since = 2016
+
+  # 首页「近期 Writeup」条数
+  homePosts = 8
+
+  [Params.features]
+    lightAndDarkMode = true
+    search = "pagefind"
+    toc = true
+    readingProgress = true
+    backToTop = true
+    showBackButton = true
 
 [Params.author]
   name = "SUer"
@@ -55,14 +65,24 @@ timeout = "60m"
   github = "team-su"
   ctftime = "https://ctftime.org/team/29641"
 
-disableKinds = ["RSS"]
-
 [outputs]
-  home = ["HTML"]
+  home = ["HTML", "RSS", "LLMS"]
   page = ["HTML"]
   section = ["HTML"]
   taxonomy = ["HTML"]
   term = ["HTML"]
+
+# 站点级 feed 固定为 /rss.xml（Hugo 默认是 /index.xml）
+[outputFormats.RSS]
+  baseName = "rss"
+  mediaType = "application/rss+xml"
+
+# llms.txt：给 LLM 爬虫的站点地图
+[outputFormats.LLMS]
+  mediaType = "text/plain"
+  baseName = "llms"
+  isPlainText = true
+  rel = "alternate"
 
 [imaging]
   quality = 80

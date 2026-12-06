@@ -1,15 +1,17 @@
 {{- if eq .Kind "taxonomy" -}}
   {{- $.Scratch.Set "Title" (printf "#%s" $.Title) -}}
+{{- else if eq .Kind "term" -}}
+  {{- $.Scratch.Set "Title" (printf "#%s" .Title) -}}
 {{- else -}}
   {{- $.Scratch.Set "Title" (.Title | default .Site.Title) -}}
 {{- end -}}
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-{{ if .IsHome }}
-<title>{{ .Site.Params.homeTitle | default .Site.Title }}</title>
-{{ else }}
-<title>{{ $.Scratch.Get "Title" }} - {{ .Site.Params.homeTitle | default .Site.Title }}</title>
-{{ end }}
+{{- $siteTitle := .Site.Params.homeTitle | default .Site.Title -}}
+{{- $pageTitle := "" -}}
+{{- if .IsHome -}}
+  {{- $pageTitle = $siteTitle -}}
+{{- else -}}
+  {{- $pageTitle = printf "%s | %s" ($.Scratch.Get "Title") $siteTitle -}}
+{{- end -}}
 {{- $desc := .Description | default .Params.subtitle | default .Params.summary -}}
 {{- if not $desc -}}
   {{- $desc = .RawContent | truncate 800 | plainify | truncate 160 -}}
@@ -17,12 +19,68 @@
 {{- if not $desc -}}
   {{- $desc = .Site.Params.homeDescription -}}
 {{- end -}}
-<meta name="description" content="{{ $desc | plainify | truncate 160 }}">
+{{- $desc = $desc | plainify | truncate 160 -}}
+{{- $canonical := .Params.canonicalURL | default .Permalink -}}
+{{- $ogType := cond (and .IsPage (in .Site.Params.mainSections .Section)) "article" "website" -}}
+{{- $ogImage := "" -}}
+{{- $ogCard := "summary" -}}
+{{- with (.Site.Params.ogImage | default .Site.Params.logo) -}}
+  {{- $img := partial "get-static-image.html" . -}}
+  {{- if $img -}}
+    {{- $ogImage = $img.Permalink -}}
+    {{- /* 横图才用大图卡片，方图用 summary 免得被裁 */ -}}
+    {{- if gt $img.Width $img.Height }}{{ $ogCard = "summary_large_image" }}{{ end -}}
+  {{- else -}}
+    {{- $ogImage = . | absURL -}}
+    {{- $ogCard = "summary_large_image" -}}
+  {{- end -}}
+{{- end -}}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ $pageTitle }}</title>
+<meta name="title" content="{{ $pageTitle }}">
+<meta name="description" content="{{ $desc }}">
 {{- with .Site.Params.author.name }}
 <meta name="author" content="{{ . }}">
 {{- end }}
+<link rel="canonical" href="{{ $canonical }}">
+<link rel="sitemap" type="application/xml" href="{{ "sitemap.xml" | absURL }}">
+{{ hugo.Generator }}
+
+{{- /* Open Graph */}}
+<meta property="og:type" content="{{ $ogType }}">
+<meta property="og:site_name" content="{{ .Site.Title }}">
+<meta property="og:title" content="{{ $pageTitle }}">
+<meta property="og:description" content="{{ $desc }}">
+<meta property="og:url" content="{{ $canonical }}">
+{{- with $ogImage }}
+<meta property="og:image" content="{{ . }}">
+{{- end }}
+{{- if eq $ogType "article" }}
+<meta property="article:published_time" content="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">
+{{- with .Lastmod }}
+<meta property="article:modified_time" content="{{ .Format "2006-01-02T15:04:05Z07:00" }}">
+{{- end }}
+{{- with .Section }}
+<meta property="article:section" content="{{ . }}">
+{{- end }}
+{{- end }}
+
+{{- /* Twitter / X */}}
+<meta name="twitter:card" content="{{ $ogCard }}">
+<meta name="twitter:title" content="{{ $pageTitle }}">
+<meta name="twitter:description" content="{{ $desc }}">
+<meta name="twitter:url" content="{{ $canonical }}">
+{{- with $ogImage }}
+<meta name="twitter:image" content="{{ . }}">
+{{- end }}
+
+{{- /* 浏览器 UI 配色跟随明暗主题 */}}
+<meta name="theme-color" content="#fdfdfd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#212737" media="(prefers-color-scheme: dark)">
+
 {{- with .Site.Params.favicon }}
-  {{- $icon := resources.Get . -}}
+  {{- $icon := partial "get-static-image.html" . }}
   {{- if $icon }}
 <link rel="icon" href="{{ ($icon.Resize "32x32 png").RelPermalink }}" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="{{ ($icon.Resize "180x180 png").RelPermalink }}">
@@ -31,30 +89,16 @@
   {{- end }}
 {{- end }}
 
-
 <script>
 (function() {
-  // Clean up any residual localStorage value from old logic
-  try { localStorage.removeItem('theme'); } catch(e) {}
-
+  // 主题偏好：localStorage（跨标签页、跨会话保留），未设置时跟随系统
   var theme;
-  try { theme = sessionStorage.getItem('theme'); } catch(e) {}
-  if (!theme) {
+  try { theme = localStorage.getItem('theme'); } catch(e) {}
+  if (theme !== 'light' && theme !== 'dark') {
     theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
   document.documentElement.setAttribute('data-theme', theme);
-
-  // Follow OS theme changes when no manual preference is set this session
-  if (window.matchMedia) {
-    var mq = window.matchMedia('(prefers-color-scheme: dark)');
-    mq.addEventListener('change', function(e) {
-      var stored;
-      try { stored = sessionStorage.getItem('theme'); } catch(_) {}
-      if (!stored) {
-        document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
-      }
-    });
-  }
+  window.__theme = { value: theme };
 })();
 </script>
 
@@ -73,26 +117,15 @@
 <link rel="stylesheet" href="{{ $sheet.RelPermalink }}" integrity="{{ $sheet.Data.Integrity }}" crossorigin="anonymous">
     {{- else -}}
 <link rel="stylesheet" href="{{ "css/katex.min.css" | relURL }}">
-    {{- end }}
-  {{- else }}
+    {{- end -}}
+  {{- else -}}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css" integrity="sha384-5TcZemv2l/9On385z///+d7MSYlvIEw9FuZTIdZ14vJLqWphw7e7ZPuOiCHJcFCP" crossorigin="anonymous">
-  {{- end }}
-{{- end }}
+  {{- end -}}
+{{- end -}}
 
-{{- /* 思源黑体：只用站点实际出现过的 unicode 切片 + latin */ -}}
-{{- if .Site.Params.selfHosted }}
-<link rel="preload" as="font" type="font/woff2" href="{{ "fonts/noto-sans-sc/files/noto-sans-sc-latin-400-normal.woff2" | relURL }}" crossorigin>
-<link rel="preload" as="font" type="font/woff2" href="{{ "fonts/noto-sans-sc/files/noto-sans-sc-117-400-normal.woff2" | relURL }}" crossorigin>
-  {{- $fontCss := resources.Get "s/fonts/noto-sans-sc/site.css" | default (resources.Get "s/fonts/noto-sans-sc/400.css") -}}
-  {{- with $fontCss -}}
-    {{- $sheet := . | minify | fingerprint -}}
-<link rel="preload" as="style" href="{{ $sheet.RelPermalink }}" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="{{ $sheet.RelPermalink }}"></noscript>
-  {{- end }}
-{{- else }}
+{{- /* 不再加载自托管思源切片：CJK 交给系统字体（PingFang / 雅黑 / Noto Sans CJK） */}}
+{{- if not .Site.Params.selfHosted }}
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc/400.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc/700.css">
 {{- end }}
 
 {{ $css := resources.Get "css/main.css" }}
@@ -101,17 +134,15 @@
   <link rel="stylesheet" href="{{ $sheet.RelPermalink }}" integrity="{{ $sheet.Data.Integrity }}" crossorigin="anonymous">
 {{ end }}
 
-{{- if not .Site.Params.useHLJS -}}
-  {{- $needsSyntax := or (eq .Type "post") (strings.Contains .RawContent "```") -}}
-  {{- if $needsSyntax }}
-    {{- with resources.Get "s/css/syntax.css" -}}
-      {{- $sheet := . | minify | fingerprint -}}
+{{- /* 代码高亮配色：照搬参考主题的 chroma.css（light: github / dark: vs2015） */ -}}
+{{- with resources.Get "css/chroma.css" -}}
+  {{- $sheet := . | minify | fingerprint -}}
 <link rel="stylesheet" href="{{ $sheet.RelPermalink }}" integrity="{{ $sheet.Data.Integrity }}" crossorigin="anonymous">
-    {{- else -}}
-<link rel="stylesheet" href="{{ "css/syntax.css" | relURL }}">
-    {{- end }}
-  {{- end -}}
 {{- end }}
+
+{{- /* feed / 结构化数据 */}}
+<link rel="alternate" type="application/rss+xml" title="{{ .Site.Title }}" href="{{ "rss.xml" | absURL }}">
+{{ partial "structured-data.html" . }}
 
 {{- if not hugo.IsServer }}
 {{ template "_internal/google_analytics.html" . }}

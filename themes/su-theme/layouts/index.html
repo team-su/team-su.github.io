@@ -22,7 +22,7 @@
   <div class="home__feed">
     <p class="home__feed-label">近期 Writeup</p>
     <ul class="post-rows">
-      {{ range first 8 $posts }}
+      {{ range first (.Site.Params.homePosts | default 8) $posts }}
         {{ partial "post_row.html" (dict "page" .) }}
       {{ end }}
     </ul>
