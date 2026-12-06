@@ -1904,35 +1904,41 @@ a.honors-hosted__row:hover .honors-hosted__name { color: var(--color-gold); }
   border-bottom: none;
 }
 
+/* Multi-result rows: awards stack on the right, main block centers to row height. */
 .honors-board__row.has-multiple {
-  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
 }
 
 .honors-board__row.has-multiple .honors-board__results {
-  justify-content: flex-start;
-  margin-top: 2px;
-  text-align: left;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
 }
 
-.honors-board__row::before {
+.honors-board__row.has-multiple .honor-result {
+  white-space: nowrap;
+}
+
+.honors-board__row.has-multiple .honor-result__sep {
+  display: none;
+}
+
+.honors-board__row.is-gold .honors-board__title::before {
+  background: var(--color-gold);
+}
+
+/* Timeline dot rides on the title so it stays aligned when the row grows. */
+.honors-board__title::before {
   content: "";
   position: absolute;
   left: calc(-1.5rem - 4px);
-  top: 1.28rem;
+  top: calc(0.775em - 3.5px);
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: var(--color-border);
   box-shadow: 0 0 0 3px var(--color-bg);
   transition: background var(--t-fast);
-}
-
-.honors-board__row:first-child::before {
-  top: 0.45rem;
-}
-
-.honors-board__row.is-gold::before {
-  background: var(--color-gold);
 }
 
 .honors-board__main {
@@ -1950,6 +1956,7 @@ a.honors-hosted__row:hover .honors-hosted__name { color: var(--color-gold); }
   font-weight: 500;
   line-height: 1.55;
   color: var(--color-text);
+  position: relative;
 }
 
 .prose-page__body .honors-board__event,
@@ -2120,13 +2127,17 @@ a.honors-hosted__row:hover .honors-hosted__name { color: var(--color-gold); }
     padding-top: 4px;
   }
 
-  .honors-board__row::before {
+  .honors-board__title::before {
     display: none;
   }
 
   .honors-board__results {
     justify-content: flex-start;
     text-align: left;
+  }
+
+  .honors-board__row.has-multiple .honors-board__results {
+    align-items: flex-start;
   }
 }
 

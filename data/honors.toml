@@ -64,10 +64,34 @@ date = "2018.05.26 – 05.27"
 url = "https://mp.weixin.qq.com/s/i2TVTPmRy3urZ88EahkE0g"
 
 [[entries]]
+event = "强网拟态"
+stage = "决赛"
+# 未参加线上预赛，直通决赛；以下为决赛各赛道成绩
+date = "2026.12.03–12.06"
+sort = "2026.12.03"
+location = "南京"
+source = "https://ctftime.org/event/3509/"
+
+[[entries.results]]
+stage = "低空通智赛道"
+text = "二等奖 · 第3名"
+tone = "silver"
+
+[[entries.results]]
+stage = "AI 动态靶场"
+text = "三等奖 · 第4名"
+tone = "bronze"
+
+[[entries.results]]
+stage = "AI 图像对抗"
+text = "三等奖 · 第4名"
+tone = "bronze"
+
+[[entries]]
 event = "第十届“强网杯”全国网络安全挑战赛"
 date = "2026.10.31–11.29"
 sort = "2026.11.28"
-location = "线上 / 郑州"
+location = "Online / 郑州"
 source = "https://qiangwangbei.com/"
 
 [[entries.results]]
@@ -79,6 +103,20 @@ tone = "bronze"
 stage = "线下赛"
 text = "三等奖 · 第21名"
 tone = "bronze"
+
+[[entries]]
+event = "火山引擎智能体安全攻防挑战赛"
+stage = "决赛"
+# 决赛红队冠军（队名 meta）
+date = "2026.11.27–11.28"
+sort = "2026.11.27"
+location = "Online"
+source = "https://mp.weixin.qq.com/s/FkVi8FPgnS2D8AET9DPLDQ"
+
+[[entries.results]]
+stage = "红队"
+text = "冠军"
+tone = "gold"
 
 [[entries]]
 event = "第四十八届世界技能大赛网络安全项目"
@@ -138,7 +176,7 @@ tone = "rank"
 event = "强网拟态"
 date = "2025.10.25–11.29"
 sort = "2025.11.26"
-location = "线上 / 南京"
+location = "Online / 南京"
 source = "https://ctftime.org/event/2952/"
 
 [[entries.results]]
