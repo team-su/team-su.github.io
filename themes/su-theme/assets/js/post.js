@@ -453,66 +453,28 @@
     });
   }
 
-  /* ---- post FAB: back-to-top (BackToTopButton.astro) ---- */
+  /* ---- post FAB: back-to-top（本站没有侧边 TOC popover，只保留回顶 + 进度环） ---- */
   function initPostFab() {
     var root = document.documentElement;
     var fab = document.getElementById("post-fab");
     var button = fab ? fab.querySelector("button") : null;
     var progress = fab ? fab.querySelector(".post-fab-progress") : null;
-    var popover = document.getElementById("toc-popover");
-    var sideToc = document.querySelector(".toc-side nav");
     if (!fab || !button || !progress) return;
 
-    var scrollToTop = function () {
+    function scrollToTop() {
       root.scrollTop = 0;
       document.body.scrollTop = 0;
-    };
-    var opensToc = button.hasAttribute("data-has-toc");
-
-    var onButtonClick = function () {
-      if (!opensToc) scrollToTop();
-    };
-
-    var closePopover = function () {
-      if (popover && popover.hidePopover && popover.matches(":popover-open")) {
-        popover.hidePopover();
-      }
-    };
-    var onDocClick = function (e) {
-      var target = e.target;
-      if (target.closest(".toc-popover [data-back-to-top]")) {
-        scrollToTop();
-        closePopover();
-      } else if (target.closest(".toc-popover a")) {
-        closePopover();
-      }
-    };
-
-    // The scroll spy can't scroll a hidden popover, so catch up on open.
-    var onToggle = function (e) {
-      var list = popover ? popover.querySelector("nav .toc-list") : null;
-      if (e.newState !== "open" || !list) return;
-      var active = list.querySelector("[aria-current]");
-      if (active && list.scrollHeight > list.clientHeight) {
-        list.scrollTop = active.offsetTop - list.clientHeight / 2;
-      }
-    };
+    }
 
     var lastVisible = null;
     var frame = 0;
     function update() {
       frame = 0;
-      // CSS hides a side TOC with no room, but can't tell the button from there.
-      fab.toggleAttribute("data-side-toc-hidden", sideToc && sideToc.offsetWidth === 0);
-      // A popover left open would outlive the button that closes it.
-      if (fab.offsetWidth === 0) closePopover();
-
       var scrollTotal = root.scrollHeight - root.clientHeight;
       var ratio = scrollTotal > 0 ? root.scrollTop / scrollTotal : 0;
       progress.style.setProperty("--progress", ratio * 100 + "%");
 
-      // A TOC button is useful from the start; back to top only once scrolled.
-      var isVisible = opensToc || ratio > 0.3;
+      var isVisible = ratio > 0.3;
       if (isVisible !== lastVisible) {
         fab.toggleAttribute("data-visible", isVisible);
         lastVisible = isVisible;
@@ -523,19 +485,10 @@
       if (!frame) frame = requestAnimationFrame(update);
     }
 
-    button.addEventListener("click", onButtonClick);
-    document.addEventListener("click", onDocClick);
-    if (popover) popover.addEventListener("toggle", onToggle);
+    button.addEventListener("click", scrollToTop);
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     update();
-  }
-
-  function enhanceArticle(article) {
-    addHeadingLinks(article);
-    attachCopyButtons(article);
-    wrapTables(article);
-    initLightbox(article);
   }
 
   function init() {
@@ -552,12 +505,6 @@
     }
     initPostFab();
   }
-
-  // Encrypted posts: encrypt.js replaces the lock screen with the decrypted
-  // article at runtime — rerun the article enhancements on it.
-  document.addEventListener("astropaper:enhance", function (e) {
-    enhanceArticle(e.detail);
-  });
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);

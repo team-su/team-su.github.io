@@ -33,6 +33,11 @@ if [ ! -x "$BIN" ]; then
   curl -fsSL "https://github.com/Pagefind/pagefind/releases/download/v${VERSION}/${ASSET}" \
     | tar -xz -C "$ROOT/.cache/pagefind"
   chmod +x "$BIN"
+  # 完整性兜底：二进制跑不起来或版本不符就报错，而不是静默产出坏索引
+  if ! "$BIN" --version 2>/dev/null | grep -q "$VERSION"; then
+    echo "pagefind 二进制异常（期望 v$VERSION），请删除 .cache/pagefind 后重试" >&2
+    exit 1
+  fi
 fi
 
 echo "==> 建立索引"

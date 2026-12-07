@@ -20,6 +20,11 @@ if command -v hugo >/dev/null 2>&1; then
   fi
 
   hugo --minify --buildFuture --cleanDestinationDir --gc >/dev/null
+
+  # 本地也生成搜索索引，否则 public/ 里的搜索永远不可用（static/pagefind 已 gitignore）
+  if [ -x scripts/pagefind.sh ]; then
+    ./scripts/pagefind.sh --dev >/dev/null 2>&1 || echo "警告：Pagefind 索引生成失败，本地搜索不可用" >&2
+  fi
 else
   echo "警告：未找到 hugo，跳过本地构建检查" >&2
 fi

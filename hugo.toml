@@ -1,5 +1,6 @@
 baseurl = "https://su-team.cn/"
-DefaultContentLanguage = "en"
+locale = "zh-CN"
+DefaultContentLanguage = "zh-cn"
 title = "su-team"
 theme = "su-theme"
 timeZone = "Asia/Shanghai"
@@ -14,10 +15,6 @@ enableRobotsTXT = true
     [markup.goldmark.parser.attribute]
       block = true
       title = true
-  [markup.tableOfContents]
-    endLevel = 6
-    ordered = false
-    startLevel = 1
   [markup.highlight]
     lineNos = false
     codeFences = true
@@ -32,7 +29,6 @@ enableRobotsTXT = true
   mainSections = ["post"]
   katex = true
   homeTitle = "su-team"
-  homeSubtitle = "United Sudoers"
   homeDescription = "Competition archives, deep-dive writeups, and long-term team memory from Team SU."
   heroSlogans = [
     "一支全年摸鱼，偶尔起飞的佛系 CTF 战队。",
@@ -41,9 +37,6 @@ enableRobotsTXT = true
   logo = "img/SU.png"
   favicon = "img/SU.png"
   ogImage = "img/SU.png"
-  dateFormat = "January 2, 2006"
-  readingTime = true
-  wordCount = true
   selfHosted = true
   since = 2016
 
@@ -51,11 +44,8 @@ enableRobotsTXT = true
   homePosts = 8
 
   [Params.features]
-    lightAndDarkMode = true
     search = "pagefind"
     toc = true
-    readingProgress = true
-    backToTop = true
     showBackButton = true
 
 [Params.author]

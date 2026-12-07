@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ .Lang }}">
+<html lang="{{ .Site.Language.Locale | default .Lang }}">
 <head>
   {{ partial "head.html" . }}
   <script type="speculationrules">

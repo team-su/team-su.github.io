@@ -23,7 +23,11 @@
   <a
     href="{{ $href }}"
     class="tag-link {{ $size }}"
-    {{ if ne .vt false }}style="view-transition-name: tag-{{ urlize $tag }}"{{ end }}
+    {{- if ne .vt false }}
+    {{- /* 中文标签 urlize 后带 %，不是合法自定义标识符，浏览器会整条丢弃；去掉非标识符字符 */}}
+    {{- $vt := replaceRE "[^A-Za-z0-9_-]" "" (urlize $tag) }}
+    style="view-transition-name: tag-{{ $vt }}"
+    {{- end }}
   >
     {{ partial "icon.html" "IconHash" }}
     {{ $tagName }}
