@@ -19,18 +19,24 @@
       {{- $ow := $r.Width -}}
       {{- $oh := $r.Height -}}
       {{- $q := 80 -}}
-      {{- $parts := slice -}}
-      {{- $primary := false -}}
+      {{- $capW := cond (gt $ow 1600) 1600 $ow -}}
+      {{- $widths := slice -}}
       {{- range $w := (slice 480 900 1440) -}}
-        {{- if ge $ow $w -}}
-          {{- $a := partial "process-image.html" (dict "image" $r "width" $w "q" $q) -}}
-          {{- if eq $a.Width $w -}}
-            {{- $parts = $parts | append (printf "%s %dw" $a.RelPermalink $w) -}}
-            {{- if not $primary }}{{ $primary = $a }}{{ end -}}
-          {{- end -}}
+        {{- if and (le $w (mul $ow 0.85)) (le $w $capW) -}}{{ $widths = $widths | append $w }}{{- end -}}
+      {{- end -}}
+      {{- $widths = $widths | append $capW -}}
+      {{- $parts := slice -}}
+      {{- $seenW := slice -}}
+      {{- $primary := false -}}
+      {{- range $w := $widths -}}
+        {{- $a := partial "process-image.html" (dict "image" $r "width" $w "q" $q) -}}
+        {{- if and (ne $a.RelPermalink $r.RelPermalink) (not (in $seenW $a.Width)) -}}
+          {{- $parts = $parts | append (printf "%s %dw" $a.RelPermalink $a.Width) -}}
+          {{- $seenW = $seenW | append $a.Width -}}
+          {{- if not $primary }}{{ $primary = $a }}{{ end -}}
         {{- end -}}
       {{- end -}}
-      {{- $fullR := partial "process-image.html" (dict "image" $r "width" (cond (gt $ow 1600) 1600 $ow) "q" 85) -}}
+      {{- $fullR := partial "process-image.html" (dict "image" $r "width" $capW "q" 85) -}}
       {{- if not $primary }}{{ $primary = partial "process-image.html" (dict "image" $r "q" $q) }}{{ end -}}
       {{- $newSrc := $primary.RelPermalink -}}
 

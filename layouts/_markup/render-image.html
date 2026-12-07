@@ -38,21 +38,28 @@
       {{- $img = $a -}}
       {{- $full = $a.RelPermalink -}}
     {{- else -}}
-      {{- /* 480 / 900 / 1440 三档：手机上给 358px 的位子不再下 900px 大图 */ -}}
+      {{- /* 候选宽度：480/900/1440 中明显小于原图的档 + 原图宽度档（≤1600）。
+             原图档必须保留，否则 2x 屏 768px 栏位要 1536px，只能放大 900w → 发糊。
+             宽高档都按实际产出尺寸写描述符（超高图会被 Fit 收窄）。 */ -}}
       {{- $q := 80 -}}
-      {{- $parts := slice -}}
+      {{- $capW := cond (gt $ow 1600) 1600 $ow -}}
+      {{- $widths := slice -}}
       {{- range $w := (slice 480 900 1440) -}}
-        {{- if ge $ow $w -}}
-          {{- $a := partial "process-image.html" (dict "image" $r "width" $w "q" $q) -}}
-          {{- /* 未开启图片处理（本地 hugo server）时不写 srcset，避免描述符与实际尺寸不符 */ -}}
-          {{- if eq $a.Width $w -}}
-            {{- $parts = $parts | append (printf "%s %dw" $a.RelPermalink $w) -}}
-            {{- if not $img }}{{ $img = $a }}{{ end -}}
-          {{- end -}}
+        {{- if and (le $w (mul $ow 0.85)) (le $w $capW) -}}{{ $widths = $widths | append $w }}{{- end -}}
+      {{- end -}}
+      {{- $widths = $widths | append $capW -}}
+      {{- $parts := slice -}}
+      {{- $seenW := slice -}}
+      {{- range $w := $widths -}}
+        {{- $a := partial "process-image.html" (dict "image" $r "width" $w "q" $q) -}}
+        {{- /* 未开启图片处理（本地 hugo server）时 $a 与原图同一个资源，此时不写 srcset */ -}}
+        {{- if and (ne $a.RelPermalink $r.RelPermalink) (not (in $seenW $a.Width)) -}}
+          {{- $parts = $parts | append (printf "%s %dw" $a.RelPermalink $a.Width) -}}
+          {{- $seenW = $seenW | append $a.Width -}}
+          {{- if not $img }}{{ $img = $a }}{{ end -}}
         {{- end -}}
       {{- end -}}
-      {{- $fullW := cond (gt $ow 1600) 1600 $ow -}}
-      {{- $aFull := partial "process-image.html" (dict "image" $r "width" $fullW "q" 85) -}}
+      {{- $aFull := partial "process-image.html" (dict "image" $r "width" $capW "q" 85) -}}
       {{- $full = $aFull.RelPermalink -}}
       {{- if not $img -}}
         {{- $img = partial "process-image.html" (dict "image" $r "q" $q) -}}
