@@ -8,10 +8,15 @@
 {{- $size := .size | default "lg" -}}
 {{- $href := .href -}}
 {{- if not $href -}}
-  {{- $tagsPage := site.GetPage "/tags" -}}
-  {{- $href = printf "%s%s/" (strings.TrimSuffix $tagsPage.RelPermalink "/") (urlize $tag) -}}
-  {{- with site.GetPage (printf "/tags/%s" (urlize $tag)) -}}
+  {{- /* 用原始标签名查 term 页（urlize 会把中文变成 %E7%… 导致查不到） */ -}}
+  {{- $name := .tagName | default $tag -}}
+  {{- with site.GetPage (printf "/tags/%s" $name) -}}
     {{- $href = .RelPermalink -}}
+  {{- end -}}
+  {{- if not $href -}}
+    {{- $base := "/tags" -}}
+    {{- with site.GetPage "/tags" }}{{ $base = strings.TrimSuffix "/" .RelPermalink }}{{ end -}}
+    {{- $href = printf "%s/%s/" $base (urlize $name) -}}
   {{- end -}}
 {{- end -}}
 <li>

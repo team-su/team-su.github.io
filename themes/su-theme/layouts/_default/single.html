@@ -36,7 +36,7 @@
 <div class="post-tags-row">
   <ul class="tags-list-sm">
     {{ range . }}
-      {{ partial "tag.html" (dict "tag" (urlize .) "tagName" . "size" "sm") }}
+      {{ partial "tag.html" (dict "tag" . "tagName" . "size" "sm") }}
     {{ end }}
   </ul>
 </div>
