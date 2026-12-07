@@ -1479,9 +1479,51 @@ a.honors-hosted__row:hover .honors-hosted__name { color: var(--color-gold); }
 @keyframes suVtOut { to { opacity: 0; } }
 @keyframes suVtIn { from { opacity: 0; } }
 
+/* 内容区/页头/页脚的共享元素过渡（保留原有动效）：
+   header/footer 原地不动，正文左右滑入滑出。 */
+main { view-transition-name: site-main; }
+
+::view-transition-group(*) {
+  animation-duration: 0.22s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+::view-transition-group(site-header),
+::view-transition-group(site-footer) {
+  animation: none;
+}
+::view-transition-old(site-header),
+::view-transition-old(site-footer) {
+  animation: none;
+  opacity: 0;
+  mix-blend-mode: normal;
+}
+::view-transition-new(site-header),
+::view-transition-new(site-footer) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(site-main) {
+  animation:
+    90ms cubic-bezier(0.4, 0, 1, 1) both suFadeOut,
+    220ms cubic-bezier(0.4, 0, 0.2, 1) both suSlideToLeft;
+}
+::view-transition-new(site-main) {
+  animation:
+    210ms cubic-bezier(0, 0, 0.2, 1) 40ms both suFadeIn,
+    220ms cubic-bezier(0.4, 0, 0.2, 1) both suSlideFromRight;
+}
+@keyframes suFadeOut { to { opacity: 0; } }
+@keyframes suFadeIn { from { opacity: 0; } }
+@keyframes suSlideToLeft { to { transform: translateX(-1.75rem); } }
+@keyframes suSlideFromRight { from { transform: translateX(1.75rem); } }
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root),
-  ::view-transition-new(root) { animation: none; }
+  ::view-transition-new(root),
+  ::view-transition-old(site-main),
+  ::view-transition-new(site-main) { animation: none; }
 }
 
 
@@ -2696,6 +2738,9 @@ details.callout[open] > .callout-title .callout-fold {
     --article-width: 720px;
   }
 
+  /* 平板上 65vh 的目录会把正文挤到屏幕外，收到 46vh */
+  .post-toc.is-long .post-toc__body { max-height: 46vh; }
+
 
   .roster { padding: 0 0 16px; }
   .members-board { --visible: 6; --row: 88px; }
@@ -2713,6 +2758,18 @@ details.callout[open] > .callout-title .callout-fold {
 
   .page-shell { padding: 16px 20px 48px; }
   .page-shell--home { padding-top: 6vh; }
+
+  /* 手机上一屏只放得下目录；压到 38vh 让正文露出来 */
+  .post-toc.is-long .post-toc__body { max-height: 38vh; }
+  .post-toc { font-size: 1rem; }
+
+  /* 长标题 + 右侧日期在窄屏会互相挤，改成两行 */
+  .post-row__link {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .post-row__date { font-size: 0.8rem; }
 
   .site-header__inner {
     padding: 0 0 20px;
@@ -2863,22 +2920,36 @@ details.callout[open] > .callout-title .callout-fold {
   .page-shell--home { padding-top: 6vh; }
   .container, .container--narrow, .container--article { padding: 0 16px; }
 
-  .post-tags__item { font-size: 0.74rem; padding: 2px 8px; }
-
-  .article__title { font-size: 1.32rem; }
-
-
+  .post-title { font-size: 1.5rem; }
+  .post-toc { font-size: 0.95rem; }
+  .post-toc.is-long .post-toc__body { max-height: 34vh; }
 
   .archives__title { font-size: 1.5rem; }
-    .archives__date { width: auto; }
+  .archives__date { width: auto; }
 
   .tags-page__title { font-size: 1.5rem; }
 
   .member { padding: 14px 0; }
   .member__name { font-size: 0.98rem; }
 
-  .page-404__code { font-size: 4rem; }
-  .page-404 { padding: 80px 16px; }
+  .error-code { font-size: 5rem; }
+  .error-message { font-size: 1.25rem; }
+}
+
+/* --- Tiny phones (<= 400px)：导航缩排到一行，不折行也不截断 --- */
+@media (max-width: 400px) {
+  .site-nav__list {
+    flex-wrap: nowrap;
+    gap: 4px 10px;
+  }
+  .site-nav__link {
+    font-size: 0.72rem;
+    white-space: nowrap;
+  }
+
+  .post-title { font-size: 1.375rem; }
+  .post-tags-row { margin-block: 0.75rem 1.5rem; }
+  .adjacent-nav { gap: 1rem; }
 }
 
 /* --- Landscape phones (short viewport) --- */
