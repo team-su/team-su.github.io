@@ -30,33 +30,34 @@
 {{- if not $skipProcess -}}
   {{- $res := partial "get-page-image.html" (dict "page" $page "path" $dst) -}}
   {{- with $res -}}
-    {{- $ow = .Width -}}
-    {{- $oh = .Height -}}
+    {{- $r := . -}}
+    {{- $ow = $r.Width -}}
+    {{- $oh = $r.Height -}}
     {{- if $ranking -}}
-      {{- $a := partial "process-image.html" (dict "image" . "width" $ow "q" 100) -}}
+      {{- $a := partial "process-image.html" (dict "image" $r "width" $ow "q" 90) -}}
       {{- $img = $a -}}
       {{- $full = $a.RelPermalink -}}
     {{- else -}}
-      {{- $displayW := 900 -}}
-      {{- $fullW := 1600 -}}
+      {{- /* 480 / 900 / 1440 三档：手机上给 358px 的位子不再下 900px 大图 */ -}}
       {{- $q := 80 -}}
-      {{- if gt $ow $fullW -}}
-        {{- $a1 := partial "process-image.html" (dict "image" . "width" $displayW "q" $q) -}}
-        {{- $a2 := partial "process-image.html" (dict "image" . "width" $fullW "q" $q) -}}
-        {{- $img = $a1 -}}
-        {{- $full = $a2.RelPermalink -}}
-        {{- $srcset = printf "%s %dw, %s %dw" $a1.RelPermalink $displayW $a2.RelPermalink $fullW -}}
-      {{- else if gt $ow $displayW -}}
-        {{- $a1 := partial "process-image.html" (dict "image" . "width" $displayW "q" $q) -}}
-        {{- $a2 := partial "process-image.html" (dict "image" . "width" $ow "q" $q) -}}
-        {{- $img = $a1 -}}
-        {{- $full = $a2.RelPermalink -}}
-        {{- $srcset = printf "%s %dw, %s %dw" $a1.RelPermalink $displayW $a2.RelPermalink $ow -}}
-      {{- else -}}
-        {{- $a := partial "process-image.html" (dict "image" . "q" $q) -}}
-        {{- $img = $a -}}
-        {{- $full = $a.RelPermalink -}}
+      {{- $parts := slice -}}
+      {{- range $w := (slice 480 900 1440) -}}
+        {{- if ge $ow $w -}}
+          {{- $a := partial "process-image.html" (dict "image" $r "width" $w "q" $q) -}}
+          {{- /* 未开启图片处理（本地 hugo server）时不写 srcset，避免描述符与实际尺寸不符 */ -}}
+          {{- if eq $a.Width $w -}}
+            {{- $parts = $parts | append (printf "%s %dw" $a.RelPermalink $w) -}}
+            {{- if not $img }}{{ $img = $a }}{{ end -}}
+          {{- end -}}
+        {{- end -}}
       {{- end -}}
+      {{- $fullW := cond (gt $ow 1600) 1600 $ow -}}
+      {{- $aFull := partial "process-image.html" (dict "image" $r "width" $fullW "q" 85) -}}
+      {{- $full = $aFull.RelPermalink -}}
+      {{- if not $img -}}
+        {{- $img = partial "process-image.html" (dict "image" $r "q" $q) -}}
+      {{- end -}}
+      {{- with $parts }}{{ $srcset = delimit . ", " }}{{ end -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}
@@ -70,7 +71,7 @@
 <img
   class="blog-post__image"
   src="{{ if $img }}{{ $img.RelPermalink }}{{ else }}{{ $src }}{{ end }}"
-  {{- if $srcset }} srcset="{{ $srcset }}" sizes="(max-width: 900px) calc(100vw - 32px), 850px"{{ end }}
+  {{- if $srcset }} srcset="{{ $srcset }}" sizes="(max-width: 768px) calc(100vw - 32px), 768px"{{ end }}
   {{- if $ow }} width="{{ $ow }}" height="{{ $oh }}"{{ end }}
   {{- if $full }} data-fullsrc="{{ $full }}"{{ end }}
   alt="{{ .PlainText }}"

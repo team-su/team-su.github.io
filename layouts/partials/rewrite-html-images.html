@@ -1,16 +1,63 @@
+{{- /* 把正文里的裸 <img> 也纳入图片管线：
+       - 转 webp（CI），并按 480/900/1440 出 srcset
+       - 补 loading/decoding，首张 eager + 高优先级，其余懒加载
+       - 百分比宽度的图补 aspect-ratio，避免加载时跳版
+       Context: dict "page" <page> "content" <html> */ -}}
 {{- $page := .page -}}
 {{- $content := printf "%s" .content -}}
 {{- $tags := findRE `(?i)<img\s[^>]*src=["'][^"']+\.(?:png|jpe?g|webp)["'][^>]*>` $content -}}
 {{- range $tags -}}
   {{- $tag := . -}}
+  {{- /* 文档里这张之前是否已有 <img>（决定 eager/lazy） */ -}}
+  {{- $before := index (split $content $tag) 0 -}}
+  {{- $isFirst := not (in $before "<img") -}}
   {{- $src := replaceRE `(?i)(?s).*?\ssrc=["']([^"']+)["'].*` `$1` $tag -}}
   {{- if and $src (ne $src $tag) (not (hasPrefix $src "http://")) (not (hasPrefix $src "https://")) (not (hasPrefix $src "data:")) (not (hasPrefix $src "/")) -}}
     {{- $res := partial "get-page-image.html" (dict "page" $page "path" $src) -}}
     {{- with $res -}}
-      {{- $processed := partial "process-image.html" (dict "image" .) -}}
-      {{- $newSrc := $processed.RelPermalink -}}
+      {{- $r := . -}}
+      {{- $ow := $r.Width -}}
+      {{- $oh := $r.Height -}}
+      {{- $q := 80 -}}
+      {{- $parts := slice -}}
+      {{- $primary := false -}}
+      {{- range $w := (slice 480 900 1440) -}}
+        {{- if ge $ow $w -}}
+          {{- $a := partial "process-image.html" (dict "image" $r "width" $w "q" $q) -}}
+          {{- if eq $a.Width $w -}}
+            {{- $parts = $parts | append (printf "%s %dw" $a.RelPermalink $w) -}}
+            {{- if not $primary }}{{ $primary = $a }}{{ end -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+      {{- $fullR := partial "process-image.html" (dict "image" $r "width" (cond (gt $ow 1600) 1600 $ow) "q" 85) -}}
+      {{- if not $primary }}{{ $primary = partial "process-image.html" (dict "image" $r "q" $q) }}{{ end -}}
+      {{- $newSrc := $primary.RelPermalink -}}
+
+      {{- /* 宽度声明：百分比 → sizes 用同一比例；像素宽直接用 */ -}}
+      {{- $widthAttr := replaceRE `(?i)(?s).*?\swidth=["']([^"']+)["'].*` `$1` $tag -}}
+      {{- $isPct := and (ne $widthAttr $tag) (hasSuffix $widthAttr "%") -}}
+      {{- $sizes := "" -}}
+      {{- if $isPct -}}
+        {{- $pct := trim $widthAttr "%" -}}
+        {{- $deskPx := int (math.Round (mul 768 (div (float $pct) 100.0))) -}}
+        {{- $sizes = printf "(max-width: 768px) %svw, %dpx" $pct $deskPx -}}
+      {{- else if and (ne $widthAttr $tag) (findRE `^[0-9]+$` $widthAttr) -}}
+        {{- $sizes = printf "%spx" $widthAttr -}}
+      {{- else -}}
+        {{- $sizes = "(max-width: 768px) calc(100vw - 32px), 768px" -}}
+      {{- end -}}
+
       {{- $newTag := replace $tag $src $newSrc -}}
-      {{- $newTag = replace $newTag "<img " (printf "<img class=\"blog-post__image\" data-fullsrc=%q " $newSrc) -}}
+      {{- $extra := printf " class=\"blog-post__image\" data-fullsrc=%q" $fullR.RelPermalink -}}
+      {{- with $parts }}{{ $extra = printf "%s srcset=%q sizes=%q" $extra (delimit . ", ") $sizes }}{{ end -}}
+      {{- if $isPct }}{{ $extra = printf "%s style=\"aspect-ratio: %d / %d\"" $extra $ow $oh }}{{ end -}}
+      {{- if $isFirst -}}
+        {{- $extra = printf "%s loading=\"eager\" decoding=\"async\" fetchpriority=\"high\"" $extra -}}
+      {{- else -}}
+        {{- $extra = printf "%s loading=\"lazy\" decoding=\"async\"" $extra -}}
+      {{- end -}}
+      {{- $newTag = replace $newTag "<img " (printf "<img%s " $extra) -}}
       {{- $content = replace $content $tag $newTag -}}
     {{- end -}}
   {{- end -}}
