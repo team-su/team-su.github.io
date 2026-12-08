@@ -160,7 +160,6 @@ p, li, dd, dt, blockquote, figcaption { overflow-wrap: break-word; word-break: b
 .page-shell--roster > main { flex: 0 0 auto; }
 
 .site-header { view-transition-name: site-header; }
-.site-footer { view-transition-name: site-footer; }
 
 .post-row__title,
 .home__title,
@@ -170,27 +169,6 @@ p, li, dd, dt, blockquote, figcaption { overflow-wrap: break-word; word-break: b
 .tags-page__title {
   width: fit-content;
   max-width: 100%;
-}
-
-::view-transition-group(*) {
-  animation-duration: 0.22s;
-  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-::view-transition-group(site-header),
-::view-transition-group(site-footer) {
-  animation: none;
-}
-::view-transition-old(site-header),
-::view-transition-old(site-footer) {
-  animation: none;
-  opacity: 0;
-  mix-blend-mode: normal;
-}
-::view-transition-new(site-header),
-::view-transition-new(site-footer) {
-  animation: none;
-  mix-blend-mode: normal;
 }
 
 
@@ -314,7 +292,6 @@ p, li, dd, dt, blockquote, figcaption { overflow-wrap: break-word; word-break: b
   background: var(--color-hover-lift);
   color: var(--color-link);
 }
-.theme-toggle:active { transform: scale(0.92); }
 
 [data-theme="light"] .theme-toggle__sun,
 :root:not([data-theme]) .theme-toggle__sun {
@@ -1376,66 +1353,42 @@ a.honors-hosted__row:hover .honors-hosted__name { color: var(--color-gold); }
 
 
 /* ============================================================
-   View transitions（原生跨文档过渡，替换自研路由）
+   View transitions（与 baozongwi.xyz / hugo-astro-paper 一致）
+   —— 只有根级 0.2s 交叉淡入淡出；不带 main 的整块滑动，
+      否则长文页点击导航时整页内容会横向位移，看起来"发抖"。
    ============================================================ */
 @view-transition {
   navigation: auto;
 }
 
-::view-transition-old(root) {
-  animation: suVtOut 0.2s ease-in-out;
-}
+::view-transition-old(root),
 ::view-transition-new(root) {
-  animation: suVtIn 0.2s ease-in-out;
-}
-@keyframes suVtOut { to { opacity: 0; } }
-@keyframes suVtIn { from { opacity: 0; } }
-
-/* 内容区/页头/页脚的共享元素过渡（保留原有动效）：
-   header/footer 原地不动，正文左右滑入滑出。 */
-main { view-transition-name: site-main; }
-
-::view-transition-group(*) {
-  animation-duration: 0.22s;
-  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  animation-duration: 0.2s;
+  animation-timing-function: ease-in-out;
 }
 
-::view-transition-group(site-header),
-::view-transition-group(site-footer) {
-  animation: none;
-}
-::view-transition-old(site-header),
-::view-transition-old(site-footer) {
-  animation: none;
-  opacity: 0;
-  mix-blend-mode: normal;
-}
-::view-transition-new(site-header),
-::view-transition-new(site-footer) {
-  animation: none;
-  mix-blend-mode: normal;
+::view-transition-old(root) {
+  animation-name: suVtOut;
 }
 
-::view-transition-old(site-main) {
-  animation:
-    90ms cubic-bezier(0.4, 0, 1, 1) both suFadeOut,
-    220ms cubic-bezier(0.4, 0, 0.2, 1) both suSlideToLeft;
+::view-transition-new(root) {
+  animation-name: suVtIn;
 }
-::view-transition-new(site-main) {
-  animation:
-    210ms cubic-bezier(0, 0, 0.2, 1) 40ms both suFadeIn,
-    220ms cubic-bezier(0.4, 0, 0.2, 1) both suSlideFromRight;
+
+@keyframes suVtOut {
+  to { opacity: 0; }
 }
-@keyframes suFadeOut { to { opacity: 0; } }
-@keyframes suFadeIn { from { opacity: 0; } }
-@keyframes suSlideToLeft { to { transform: translateX(-1.75rem); } }
-@keyframes suSlideFromRight { from { transform: translateX(1.75rem); } }
+
+@keyframes suVtIn {
+  from { opacity: 0; }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root),
-  ::view-transition-new(root),
-  ::view-transition-old(site-main),
-  ::view-transition-new(site-main) { animation: none; }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }
 
 
