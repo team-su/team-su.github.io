@@ -7,11 +7,10 @@
 {{ $current := .Title }}
 {{ if gt $paginator.PageNumber 1 }}{{ $current = printf "%s (%d)" .Title $paginator.PageNumber }}{{ end }}
 
-{{ partial "breadcrumb.html" (dict "crumbs" (slice (dict "label" "Tags" "href" $tagsHref)) "current" $current) }}
 
 <section class="page-list">
   <header class="page-list__header">
-    <h1 class="page-list__title" style="view-transition-name: {{ partial "vt-name.html" . }}">#{{ .Title }}</h1>
+    <h1 class="page-list__title">#{{ .Title }}</h1>
     <p class="page-list__desc">{{ len .Pages }} {{ cond (eq (len .Pages) 1) "post" "posts" }} with this tag</p>
   </header>
 

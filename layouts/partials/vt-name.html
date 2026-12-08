@@ -1,3 +1,0 @@
-{{- $id := .RelPermalink | replaceRE "[^a-zA-Z0-9]+" "-" -}}
-{{- $id = strings.Trim $id "-" -}}
-vt-{{ $id -}}

@@ -158,8 +158,6 @@ p, li, dd, dt, blockquote, figcaption { overflow-wrap: break-word; word-break: b
 }
 .page-shell--roster > main { flex: 0 0 auto; }
 
-.site-header { view-transition-name: site-header; }
-
 .post-row__title,
 .home__title,
 .archives__title,
@@ -195,7 +193,6 @@ p, li, dd, dt, blockquote, figcaption { overflow-wrap: break-word; word-break: b
 .site-header {
   /* morphs between the 48rem site column and the wider post column
      when navigating to/from an article */
-  view-transition-name: site-header;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -209,7 +206,7 @@ p, li, dd, dt, blockquote, figcaption { overflow-wrap: break-word; word-break: b
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 0 0 28px;
+  padding: 0 0 0.75rem;
 }
 
 @media (min-width: 640px) {
@@ -1403,34 +1400,31 @@ a.honors-hosted__row:hover .honors-hosted__name { color: var(--color-gold); }
    ============================================================ */
 
 /* ============================================================
-   View transitions（与 baozongwi.xyz / hugo-astro-paper 一致）
-   —— 只有根级 0.2s 交叉淡入淡出；不带 main 的整块滑动，
-      否则长文页点击导航时整页内容会横向位移，看起来"发抖"。
+   View transitions（照抄参考站 ooowl 旧版 / Astro ClientRouter）
+   原站配置：
+     ::view-transition-old(root), ::view-transition-new(root) { background: var(--app-bg) !important; }
+     header 原名被单独命名做淡入淡出；这里不再命名 header：
+     各页外壳宽度不同（首页 36rem / 列表 42rem / 文章 52rem），
+     命名后浏览器会对 header 做尺寸形变，切换时看起来"抽抽"。
    ============================================================ */
 @view-transition {
   navigation: auto;
 }
 
+@keyframes astroFadeIn {
+  0% { opacity: 0; mix-blend-mode: plus-lighter; }
+  to { opacity: 1; mix-blend-mode: plus-lighter; }
+}
+
+@keyframes astroFadeOut {
+  0% { opacity: 1; mix-blend-mode: plus-lighter; }
+  to { opacity: 0; mix-blend-mode: plus-lighter; }
+}
+
+/* 过渡期间新旧快照都垫上页面底色，避免淡入时透出白/黑闪一下 */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.2s;
-  animation-timing-function: ease-in-out;
-}
-
-::view-transition-old(root) {
-  animation-name: suVtOut;
-}
-
-::view-transition-new(root) {
-  animation-name: suVtIn;
-}
-
-@keyframes suVtOut {
-  to { opacity: 0; }
-}
-
-@keyframes suVtIn {
-  from { opacity: 0; }
+  background: var(--color-bg) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1439,6 +1433,14 @@ a.honors-hosted__row:hover .honors-hosted__name { color: var(--color-gold); }
   ::view-transition-new(*) {
     animation: none !important;
   }
+}
+
+/* 行间公式在窄屏会撑破布局：让公式自己横向滚动，不要顶宽页面 */
+.katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.25rem;
 }
 
 /* ============================================================
@@ -1572,7 +1574,7 @@ hr.dashed {
    10. Breadcrumb (Breadcrumb.astro)
    -------------------------------------------------------------------------- */
 .breadcrumb {
-  margin-block: 2rem 0.25rem;
+  margin-block: 0.5rem 0.25rem;
 }
 
 .breadcrumb ul {
@@ -2193,67 +2195,133 @@ hr.dashed {
 }
 
 /* --------------------------------------------------------------------------
-   18. Table of contents — inline list under the post title
-   (ported from the flavor theme: no markers, no frame, no per-level
-   colours; depth is the only hierarchy, one muted tone until hover)
+   18. Table of contents — sticky sidebar (ported from the previous su-theme)
+   .TableOfContents only lists h2/h3, so a writeup with dozens of headings
+   stays short; the box scrolls and the active entry follows the viewport.
    -------------------------------------------------------------------------- */
-.post-toc {
-  margin: 10px 0 0;
-  font-size: 1.0625rem;
-  /* the body's 1.75 line-height would set a tall strut on every <li> */
-  line-height: 1.65;
+.post-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 3rem;
 }
 
-/* Only very long contents get capped; the scrollbar stays hidden so the
-   list can never look like a framed panel (toc-fade.js adds is-long). */
-.post-toc.is-long .post-toc__body {
-  max-height: 65vh;
+.post-layout > .post-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.post-toc {
+  flex: 0 0 auto;
+  width: 13.75rem;
+  position: sticky;
+  top: 1.25rem;
+  max-height: calc(100vh - 2.5rem);
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+  z-index: 10;
 }
 
-.post-toc.is-long .post-toc__body::-webkit-scrollbar {
-  display: none;
-}
+.post-toc__inner { padding: 1rem 0; }
 
-.post-toc.is-long .post-toc__body.is-clipped {
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent);
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    #000 calc(100% - 36px),
-    transparent
-  );
-}
-
-.post-toc ul {
-  margin: 0;
-  padding-left: 1.15em;
-  list-style: none;
-}
-
-/* the first level sits flush with the article text; nesting does the rest */
-.post-toc > .post-toc__body > ul {
-  padding-left: 0;
-}
-
-.post-toc li {
-  margin: 0;
-  padding: 0;
-}
-
-.post-toc a {
-  display: inline;
-  padding: 1px 0;
+.post-toc__title {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
   color: var(--muted-foreground);
-  font-size: inherit;
-  line-height: inherit;
-  text-decoration: none;
-  transition: color 0.2s ease;
+  margin: 0 0 0.75rem;
 }
 
-.post-toc a:hover {
+.post-toc__body { font-size: 0.8125rem; line-height: 1.5; }
+.post-toc__body ul { list-style: none; margin: 0; padding-left: 0; }
+.post-toc__body ul ul { padding-left: 0.875rem; }
+.post-toc__body li { margin-bottom: 0.25rem; }
+
+.post-toc__body a {
+  display: block;
+  padding: 2px 0 2px 10px;
+  color: var(--muted-foreground);
+  text-decoration: none;
+  border-left: 2px solid transparent;
+  border-radius: 0 4px 4px 0;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+
+.post-toc__body a:hover { color: var(--foreground); }
+
+.post-toc__body a.post-toc__link--active {
   color: var(--accent);
+  border-left-color: var(--accent);
+  background: var(--color-tag-bg);
+  font-weight: 500;
+}
+
+/* 窄屏：目录变底部抽屉，用右下角按钮开合 */
+.toc-toggle {
+  display: none;
+  position: fixed;
+  inset-block-end: 1.5rem;
+  inset-inline-end: 1.5rem;
+  width: 3rem;
+  height: 3rem;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  box-shadow: 0 2px 12px var(--color-shadow);
+  color: var(--color-text);
+  cursor: pointer;
+  z-index: 60;
+  transition: background 0.15s, transform 0.15s;
+}
+
+.toc-toggle:hover { background: var(--color-surface); }
+.toc-toggle--active { background: var(--color-surface); transform: rotate(90deg); }
+
+.toc-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 49;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.toc-overlay--visible { display: block; opacity: 1; }
+[data-theme="dark"] .toc-overlay { background: rgba(0, 0, 0, 0.6); }
+body.toc-panel-open { overflow: hidden; }
+
+@media (min-width: 70rem) {
+  /* 目录与正文并排时需要更宽的外壳 */
+  .page-shell--article:has(.post-toc) {
+    max-width: calc(var(--article-width) + 3rem + 13.75rem);
+  }
+}
+
+@media (max-width: 69.99rem) {
+  .post-layout { display: block; }
+  .post-toc {
+    position: fixed;
+    inset: auto 0 0 0;
+    width: 100%;
+    height: 50vh;
+    max-height: none;
+    background: var(--color-bg);
+    border-top: 1px solid var(--color-border);
+    border-radius: 16px 16px 0 0;
+    padding: 1.25rem;
+    z-index: 50;
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .post-toc--open { transform: translateY(0); }
+  .post-toc__inner { padding: 0; }
+  .toc-toggle { display: flex; }
 }
 
 /* --------------------------------------------------------------------------
@@ -2631,9 +2699,6 @@ details.callout[open] > .callout-title .callout-fold {
     --article-width: 720px;
   }
 
-  /* 平板上 65vh 的目录会把正文挤到屏幕外，收到 46vh */
-  .post-toc.is-long .post-toc__body { max-height: 46vh; }
-
   .roster { padding: 0 0 16px; }
   .members-board { --visible: 6; --row: 88px; }
 
@@ -2650,10 +2715,6 @@ details.callout[open] > .callout-title .callout-fold {
 
   .page-shell { padding: 16px 20px 48px; }
   .page-shell--home { padding-top: 6vh; }
-
-  /* 手机上一屏只放得下目录；压到 38vh 让正文露出来 */
-  .post-toc.is-long .post-toc__body { max-height: 38vh; }
-  .post-toc { font-size: 1rem; }
 
   /* 长标题 + 右侧日期在窄屏会互相挤，改成两行 */
   .post-row__link {
@@ -2708,8 +2769,6 @@ details.callout[open] > .callout-title .callout-fold {
   .page-shell--home { padding-top: 6vh; }
 
   .post-title { font-size: 1.5rem; }
-  .post-toc { font-size: 0.95rem; }
-  .post-toc.is-long .post-toc__body { max-height: 34vh; }
 
   .archives__title { font-size: 1.5rem; }
 
@@ -2749,7 +2808,6 @@ details.callout[open] > .callout-title .callout-fold {
   .menu-btn,
   .search-link,
   .theme-btn { display: none !important; }
-  .post-toc { border-bottom: none; }
   .article-content a { text-decoration: underline; }
 }
 

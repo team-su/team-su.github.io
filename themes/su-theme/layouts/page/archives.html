@@ -1,9 +1,8 @@
 {{ define "shell" }} page-shell--list{{ end }}
 {{ define "main" }}
-{{ partial "breadcrumb.html" (dict "crumbs" (slice) "current" "Archives") }}
 <section class="archives">
   <header class="archives__header">
-    <h1 class="archives__title" style="view-transition-name: vt-archives">Archives</h1>
+    <h1 class="archives__title">Archives</h1>
     <p class="archives__count">{{ len (where site.RegularPages "Type" "in" site.Params.mainSections) }} posts</p>
   </header>
 

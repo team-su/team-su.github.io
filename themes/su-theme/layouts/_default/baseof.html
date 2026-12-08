@@ -2,11 +2,6 @@
 <html lang="{{ .Site.Language.Locale | default .Lang }}">
 <head>
   {{ partial "head.html" . }}
-  <script type="speculationrules">
-    {
-      "prerender": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }]
-    }
-  </script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -15,6 +10,9 @@
     {{ partial "nav.html" . }}
     {{- /* 文章页不写 data-backurl，返回按钮才能记住来路（与参考主题一致） */}}
     <main id="main-content"{{ if not $isPost }} data-backurl="{{ .RelPermalink }}"{{ end }}>
+      {{- if not .IsHome }}
+      {{ partial "breadcrumb.html" (dict "crumbs" (slice) "current" .Title) }}
+      {{- end }}
       {{ block "main" . }}{{ end }}
     </main>
     {{ partial "footer.html" . }}

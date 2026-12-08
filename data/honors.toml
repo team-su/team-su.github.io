@@ -64,7 +64,7 @@ date = "2018.05.26 – 05.27"
 url = "https://mp.weixin.qq.com/s/i2TVTPmRy3urZ88EahkE0g"
 
 [[entries]]
-event = "强网拟态"
+event = "第九届“强网”拟态防御国际精英挑战赛"
 stage = "决赛"
 # 未参加线上预赛，直通决赛；以下为决赛各赛道成绩
 date = "2026.12.03–12.06"
@@ -173,7 +173,7 @@ text = "第4名"
 tone = "rank"
 
 [[entries]]
-event = "强网拟态"
+event = "第八届“强网”拟态防御国际精英挑战赛"
 date = "2025.10.25–11.29"
 sort = "2025.11.26"
 location = "Online / 南京"
@@ -326,6 +326,17 @@ text = "冠军"
 tone = "gold"
 
 [[entries]]
+event = "第四十七届世界技能大赛网络安全项目"
+date = "2024.09.10–09.15"
+sort = "2024.09.10"
+location = "里昂"
+source = "https://worldskills.org/what/competitions/worldskills-lyon-2024/"
+
+[[entries.results]]
+text = "第六名 · 优胜奖"
+tone = "rank"
+
+[[entries]]
 event = "矩阵杯网络安全大赛"
 date = "2024.06.26–06.28"
 sort = "2024.06.26"
@@ -363,17 +374,6 @@ source = "https://ctftime.org/event/2374/"
 [[entries.results]]
 text = "亚军"
 tone = "silver"
-
-[[entries]]
-event = "第四十七届世界技能大赛网络安全项目中国国家队选拔赛"
-date = "2024.03.21–03.25"
-sort = "2024.03.21"
-location = "广州"
-source = "https://rgzn.cquet.edu.cn/info/1050/14430.htm"
-
-[[entries.results]]
-text = "冠军"
-tone = "gold"
 
 [[entries]]
 event = "国产 OS 漏洞挖掘赛"
@@ -547,6 +547,23 @@ text = "亚军"
 tone = "silver"
 
 [[entries]]
+event = "第五届“强网”拟态防御国际精英挑战赛"
+date = "2022.12.15–12.18"
+sort = "2022.12.15"
+location = "南京"
+source = "https://www.asmag.com.cn/news/202212/111197.html"
+
+[[entries.results]]
+stage = "决赛"
+text = "二等奖"
+tone = "silver"
+
+[[entries.results]]
+stage = "电信网赛道"
+text = "三等奖"
+tone = "bronze"
+
+[[entries]]
 event = "XCTF ACTF 2022"
 date = "2022.06.25–27"
 sort = "2022.06.25"
@@ -608,16 +625,21 @@ text = "亚军"
 tone = "silver"
 
 [[entries]]
-event = "强网拟态"
-stage = "预赛"
-date = "2021.10.23–10.25"
+event = "第四届“强网”拟态防御国际精英挑战赛"
+date = "2021.10.23–11.12"
 sort = "2021.10.23"
-location = "Online"
+location = "Online / 南京"
 source = "https://www.163.com/dy/article/GLRVNQCI05388O9J.html"
 
 [[entries.results]]
+stage = "预赛"
 text = "亚军"
 tone = "silver"
+
+[[entries.results]]
+stage = "决赛"
+text = "三等奖"
+tone = "bronze"
 
 [[entries]]
 event = "BYTECTF"

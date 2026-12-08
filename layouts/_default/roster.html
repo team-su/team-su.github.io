@@ -7,7 +7,7 @@
 
 <section class="roster">
   <header class="roster__header">
-    <h1 class="roster__title" style="view-transition-name: {{ partial "vt-name.html" . }}">{{ .Title }}</h1>
+    <h1 class="roster__title">{{ .Title }}</h1>
     {{ with .Params.subtitle }}
       <p class="roster__subtitle">{{ . }}</p>
     {{ end }}

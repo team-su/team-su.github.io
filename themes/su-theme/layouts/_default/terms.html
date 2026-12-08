@@ -1,9 +1,8 @@
 {{ define "shell" }} page-shell--list{{ end }}
 {{ define "main" }}
-{{ partial "breadcrumb.html" (dict "crumbs" (slice) "current" "Tags") }}
 <div class="tags-page">
     <header class="tags-page__header">
-      <h1 class="tags-page__title" style="view-transition-name: vt-tags">Tags</h1>
+      <h1 class="tags-page__title">Tags</h1>
       <p class="tags-page__count">{{ len .Data.Terms.ByCount }} tags total</p>
     </header>
 

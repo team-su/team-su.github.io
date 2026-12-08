@@ -1,10 +1,12 @@
 {{ define "shell" }} page-shell--prose{{ end }}
 {{ define "main" }}
 {{ $content := partial "process-page-content.html" . }}
+{{- if eq .RelPermalink "/page/about/" }}
+{{- end }}
 <article class="prose-page">
   {{- if not .Params.hideTitle }}
   <header class="prose-page__header">
-    <h1 class="prose-page__title" style="view-transition-name: {{ partial "vt-name.html" . }}">{{ .Title }}</h1>
+    <h1 class="prose-page__title">{{ .Title }}</h1>
     {{ with .Params.subtitle }}
       <p class="prose-page__subtitle">{{ . }}</p>
     {{ end }}

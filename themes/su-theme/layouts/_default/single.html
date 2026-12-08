@@ -3,10 +3,12 @@
 {{- /* 结构 1:1 对齐参考主题 layouts/partials/post/single.html（去掉加密分支） */ -}}
 {{ $isPost := in .Site.Params.mainSections .Section }}
 {{ $content := partial "process-page-content.html" . }}
+{{ $toc := .TableOfContents }}
+{{ $hasToc := and (default true .Site.Params.features.toc) (not .Params.hideToc) (gt (len (findRE "<a " (printf "%s" $toc))) 0) }}
 
 {{ if $isPost }}{{ partial "back-button.html" . }}{{ end }}
 
-<h1 class="post-title" style="view-transition-name: post-{{ replace (trim .RelPermalink "/") "/" "-" }}">{{ .Title }}</h1>
+<h1 class="post-title">{{ .Title }}</h1>
 
 {{ if $isPost }}
 <div class="post-meta-row">
@@ -14,18 +16,22 @@
 </div>
 {{ end }}
 
-{{ $hasToc := and (default true .Site.Params.features.toc) (not .Params.hideToc) .Fragments.Headings }}
-{{ if $hasToc }}
-  <div class="post-toc" role="navigation" aria-label="Contents" data-pagefind-ignore>
-    <div class="post-toc__body"><ul>{{ partial "toc-items.html" (dict "headings" .Fragments.Headings) }}</ul></div>
+<div class="post-layout">
+  <div class="post-body">
+    <div class="article-content app-prose" id="article" data-pagefind-body
+         {{- if $isPost }} data-pagefind-meta="date:{{ .Date.Format "2006-01-02" }}"{{ end }}>
+      {{ $content | safeHTML }}
+    </div>
   </div>
-{{ end }}
 
-<div class="post-body">
-  <div class="article-content app-prose" id="article" data-pagefind-body
-       {{- if $isPost }} data-pagefind-meta="date:{{ .Date.Format "2006-01-02" }}"{{ end }}>
-    {{ $content | safeHTML }}
-  </div>
+  {{ if $hasToc }}
+  <aside class="post-toc" id="toc" aria-label="Contents" data-pagefind-ignore>
+    <div class="post-toc__inner">
+      <h2 class="post-toc__title">Contents</h2>
+      <div class="post-toc__body">{{ $toc | safeHTML }}</div>
+    </div>
+  </aside>
+  {{ end }}
 </div>
 
 <hr class="dashed" />
@@ -45,4 +51,15 @@
 <hr class="dashed" />
 
 {{ if $isPost }}{{ partial "adjacent-posts.html" . }}{{ end }}
+
+{{ if $hasToc }}
+<button class="toc-toggle" id="toc-toggle" type="button" aria-label="Toggle table of contents" aria-expanded="false" aria-controls="toc">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <line x1="3" y1="6" x2="21" y2="6"></line>
+    <line x1="3" y1="12" x2="15" y2="12"></line>
+    <line x1="3" y1="18" x2="18" y2="18"></line>
+  </svg>
+</button>
+<div class="toc-overlay" id="toc-overlay"></div>
+{{ end }}
 {{ end }}
