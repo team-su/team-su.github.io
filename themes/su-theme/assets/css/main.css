@@ -144,10 +144,10 @@ p, li, dd, dt, blockquote, figcaption { overflow-wrap: break-word; word-break: b
   display: flex;
   flex-direction: column;
 }
-.page-shell--home { max-width: 42rem; padding-top: 10vh; }
+.page-shell--home { max-width: 36rem; padding-top: 10vh; }
 .page-shell--list { max-width: 42rem; }
 .page-shell--prose { max-width: 42rem; }
-.page-shell--roster { max-width: 42rem; padding-bottom: 28px; }
+.page-shell--roster { max-width: 38rem; }
 .page-shell--roster .site-footer { margin-top: 24px; padding-top: 16px; }
 .page-shell--article { max-width: var(--article-width); }
 .page-shell > main { flex: 1; min-width: 0; }
@@ -246,19 +246,6 @@ p, li, dd, dt, blockquote, figcaption { overflow-wrap: break-word; word-break: b
     justify-content: flex-end;
   }
 
-  .menu-items {
-    flex-wrap: nowrap;
-    column-gap: 0.75rem;
-  }
-  .menu-items li {
-    flex: 0 0 auto;
-  }
-  .nav-link {
-    font-size: 0.875rem;
-    padding: 0.25rem 0.5rem;
-    white-space: nowrap;
-  }
-  .site-title { font-size: 1.125rem; }
 }
 
 /* hamburger: same resets as .search-link / .theme-btn. Without them the mobile
@@ -375,9 +362,20 @@ p, li, dd, dt, blockquote, figcaption { overflow-wrap: break-word; word-break: b
 }
 
 @media (min-width: 640px) {
-  .nav-link {
-    padding: 0.25rem 0.5rem;
+  .menu-items {
+    flex-wrap: nowrap;
+    column-gap: 0.8rem;
   }
+  .menu-items li {
+    flex: 0 0 auto;
+  }
+  .nav-link {
+    /* 最初的样子：纯文字链接，无左右内边距 */
+    font-size: 0.8125rem;
+    padding: 0.25rem 0;
+    white-space: nowrap;
+  }
+  .site-title { font-size: 1.125rem; }
 }
 
 /* unified behaviour for the three nav icon controls
@@ -446,8 +444,8 @@ p, li, dd, dt, blockquote, figcaption { overflow-wrap: break-word; word-break: b
 .search-link {
   position: relative;
   display: flex;
-  width: 2rem;
-  height: 2rem;
+  width: 1.875rem;
+  height: 1.875rem;
   align-items: center;
   justify-content: center;
   padding: 0;
@@ -461,8 +459,8 @@ p, li, dd, dt, blockquote, figcaption { overflow-wrap: break-word; word-break: b
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 1.375rem;
+  height: 1.375rem;
   transform: translate(-50%, -50%);
 }
 
@@ -506,9 +504,9 @@ p, li, dd, dt, blockquote, figcaption { overflow-wrap: break-word; word-break: b
 
 .theme-btn {
   position: relative;
-  width: 3rem;
-  height: 3rem;
-  padding: 1rem;
+  width: 1.875rem;
+  height: 1.875rem;
+  padding: 0;
   background: none;
   border: none;
   color: inherit;
@@ -520,8 +518,8 @@ p, li, dd, dt, blockquote, figcaption { overflow-wrap: break-word; word-break: b
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 1.375rem;
+  height: 1.375rem;
   transition: transform 0.3s ease, scale 0.3s ease, rotate 0.3s ease;
 }
 
