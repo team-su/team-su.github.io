@@ -12,7 +12,7 @@
   <a class="skip-link" href="#main-content">Skip to content</a>
   {{- $isPost := and .IsPage (in .Site.Params.mainSections .Section) }}
   <div class="page-shell{{ block "shell" . }} page-shell--prose{{ end }}">
-    <div class="header-slot">{{ partial "nav.html" . }}</div>
+    {{ partial "nav.html" . }}
     {{- /* 文章页不写 data-backurl，返回按钮才能记住来路（与参考主题一致） */}}
     <main id="main-content"{{ if not $isPost }} data-backurl="{{ .RelPermalink }}"{{ end }}>
       {{ block "main" . }}{{ end }}

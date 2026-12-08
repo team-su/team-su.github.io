@@ -144,10 +144,10 @@ p, li, dd, dt, blockquote, figcaption { overflow-wrap: break-word; word-break: b
   display: flex;
   flex-direction: column;
 }
-.page-shell--home { max-width: 36rem; padding-top: 10vh; }
+.page-shell--home { max-width: 42rem; padding-top: 10vh; }
 .page-shell--list { max-width: 42rem; }
 .page-shell--prose { max-width: 42rem; }
-.page-shell--roster { max-width: 38rem; padding-bottom: 28px; }
+.page-shell--roster { max-width: 42rem; padding-bottom: 28px; }
 .page-shell--roster .site-footer { margin-top: 24px; padding-top: 16px; }
 .page-shell--article { max-width: var(--article-width); }
 .page-shell > main { flex: 1; min-width: 0; }
@@ -157,12 +157,6 @@ p, li, dd, dt, blockquote, figcaption { overflow-wrap: break-word; word-break: b
   align-self: flex-start;
 }
 .page-shell--roster > main { flex: 0 0 auto; }
-
-/* header 的容器查询槽：首页 36rem / 成员页 38rem 的窄栏里自动收紧导航 */
-.header-slot {
-  container-type: inline-size;
-  container-name: header;
-}
 
 .site-header { view-transition-name: site-header; }
 
@@ -212,8 +206,9 @@ p, li, dd, dt, blockquote, figcaption { overflow-wrap: break-word; word-break: b
   position: relative;
   display: flex;
   width: 100%;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
+  gap: 12px;
   padding: 0 0 28px;
 }
 
@@ -222,26 +217,19 @@ p, li, dd, dt, blockquote, figcaption { overflow-wrap: break-word; word-break: b
     flex-direction: row;
   }
 
-  .site-header-inner {
-    align-items: center;
-  }
+
 }
 
 .site-title {
   color: inherit;
   padding-block: 0.25rem;
-  font-size: 1.25rem;
-  line-height: 2rem;
+  font-size: 1.125rem;
+  line-height: 1;
   font-weight: 600;
   white-space: nowrap;
 }
 
-@media (min-width: 640px) {
-  .site-title {
-    font-size: 1.5rem;
-    line-height: 1;
-  }
-}
+
 
 .nav-menu {
   display: flex;
@@ -260,12 +248,17 @@ p, li, dd, dt, blockquote, figcaption { overflow-wrap: break-word; word-break: b
 
   .menu-items {
     flex-wrap: nowrap;
-    column-gap: 0.9rem;
+    column-gap: 0.75rem;
+  }
+  .menu-items li {
+    flex: 0 0 auto;
   }
   .nav-link {
-    font-size: 0.8125rem;
-    padding: 0.25rem 0.3rem;
+    font-size: 0.875rem;
+    padding: 0.25rem 0.5rem;
+    white-space: nowrap;
   }
+  .site-title { font-size: 1.125rem; }
 }
 
 /* hamburger: same resets as .search-link / .theme-btn. Without them the mobile
@@ -338,7 +331,7 @@ p, li, dd, dt, blockquote, figcaption { overflow-wrap: break-word; word-break: b
     display: flex;
     width: auto;
     margin-top: 0;
-    column-gap: 1.25rem;
+    column-gap: 0.75rem;
     row-gap: 0;
   }
 
@@ -505,22 +498,6 @@ p, li, dd, dt, blockquote, figcaption { overflow-wrap: break-word; word-break: b
 }
 
 /* theme toggle — matches the other nav icon buttons */
-/* 栏宽不足 44rem 时（首页/成员页）收紧导航，保证单行不折 */
-@container header (max-width: 38rem) {
-  .site-title { font-size: 1rem; }
-  .menu-items { column-gap: 0.55rem; }
-  .nav-link { font-size: 0.8125rem; padding: 0.2rem 0.2rem; }
-  .search-link { width: 1.75rem; height: 1.75rem; }
-  .theme-btn { width: 1.75rem; height: 1.75rem; padding: 0; }
-  .search-link .icon-tabler-search,
-  .theme-btn svg { width: 1.25rem; height: 1.25rem; }
-}
-
-@container header (min-width: 44rem) {
-  .menu-items { column-gap: 1.25rem; }
-  .nav-link { font-size: 1rem; padding: 0.25rem 0.5rem; }
-}
-
 .theme-item {
   display: flex;
   align-items: center;
