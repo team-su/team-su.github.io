@@ -250,17 +250,6 @@ text = "冠军"
 tone = "gold"
 
 [[entries]]
-event = "ImaginaryCTF"
-date = "2025.09.05–07"
-sort = "2025.09.05"
-location = "Online"
-source = "https://ctftime.org/event/2799/"
-
-[[entries.results]]
-text = "第13名"
-tone = "rank"
-
-[[entries]]
 event = "TFCCTF"
 date = "2025.08.29–31"
 sort = "2025.08.29"
@@ -269,17 +258,6 @@ source = "https://ctftime.org/event/2822/"
 
 [[entries.results]]
 text = "第6名"
-tone = "rank"
-
-[[entries]]
-event = "DeadSec CTF"
-date = "2025.07.25–27"
-sort = "2025.07.25"
-location = "Online"
-source = "https://ctftime.org/event/2631/"
-
-[[entries.results]]
-text = "第13名"
 tone = "rank"
 
 [[entries]]
@@ -317,17 +295,6 @@ tone = "bronze"
 
 [[entries.results]]
 text = "第10名"
-tone = "rank"
-
-[[entries]]
-event = "WolvCTF"
-date = "2025.03.21–23"
-sort = "2025.03.21"
-location = "Online"
-source = "https://ctftime.org/event/2579/"
-
-[[entries.results]]
-text = "第13名"
 tone = "rank"
 
 [[entries]]
@@ -418,6 +385,23 @@ source = "https://mp.weixin.qq.com/s/NKLLBek2zFENJjo901TJdA"
 [[entries.results]]
 text = "一等奖"
 tone = "gold"
+
+[[entries]]
+event = "第七届“强网杯”全国网络安全挑战赛"
+date = "2023.12.16–2024.01.14"
+sort = "2023.12.16"
+location = "Online / 郑州"
+source = "https://www.xxgc.edu.cn/xxzx/info/1017/1640.htm"
+
+[[entries.results]]
+stage = "线上赛"
+text = "三等奖 · 第20名"
+tone = "bronze"
+
+[[entries.results]]
+stage = "线下赛"
+text = "三等奖 · 第18名"
+tone = "bronze"
 
 [[entries]]
 event = "XCTF TPCTF 2023"
@@ -542,14 +526,14 @@ tone = "rank"
 
 [[entries]]
 event = "第七届 XCTF 国际网络攻防联赛总决赛"
-date = "2023.03.28–03.29"
-sort = "2023.03.28"
+date = "2023.03.29–03.30"
+sort = "2023.03.29"
 location = "南京"
-source = "http://note.f5.pm/go-158022.html"
+source = "https://www.anquanke.com/post/id/288061"
 
 [[entries.results]]
-text = "第7名"
-tone = "rank"
+text = "二等奖"
+tone = "silver"
 
 [[entries]]
 event = "RWCTF 2023 体验赛"
@@ -658,15 +642,32 @@ text = "第7名"
 tone = "rank"
 
 [[entries]]
-event = "强网杯线上赛"
-date = "2020.08.22–08.23"
-sort = "2020.08.22"
-location = "Online"
-source = "http://news.hnr.cn/202009/14/147764.html"
+event = "第六届 XCTF 国际网络攻防联赛总决赛"
+date = "2021.05.29–05.30"
+sort = "2021.05.29"
+location = "嘉兴"
+source = "https://www.anquanke.com/post/id/242930"
 
 [[entries.results]]
-text = "第12名"
-tone = "rank"
+text = "三等奖"
+tone = "bronze"
+
+[[entries]]
+event = "第四届“强网杯”全国网络安全挑战赛"
+date = "2020.08.22–09.18"
+sort = "2020.08.22"
+location = "Online / 郑州"
+source = "https://m.henan.gov.cn/2020/09-17/1768170.html"
+
+[[entries.results]]
+stage = "线上赛"
+text = "三等奖 · 第12名"
+tone = "bronze"
+
+[[entries.results]]
+stage = "线下赛"
+text = "三等奖 · 第16名"
+tone = "bronze"
 
 [[entries]]
 event = "XCTF WMCTF 2020"
@@ -702,6 +703,17 @@ text = "亚军"
 tone = "silver"
 
 [[entries]]
+event = "第五届 XCTF 国际网络攻防联赛总决赛"
+date = "2019.10.26–10.27"
+sort = "2019.10.26"
+location = "重庆合川"
+source = "http://cs.njupt.edu.cn/2019/1030/c9374a157294/page.htm"
+
+[[entries.results]]
+text = "第14名"
+tone = "rank"
+
+[[entries]]
 event = "XCTF SCTF 2019"
 sort = "2019.00.00"
 location = "Online"
@@ -709,6 +721,17 @@ location = "Online"
 [[entries.results]]
 text = "亚军"
 tone = "silver"
+
+[[entries]]
+event = "第四届 XCTF 国际网络攻防联赛总决赛"
+date = "2018.11.01–11.02"
+sort = "2018.11.01"
+location = "北京"
+source = "https://cs.njupt.edu.cn/2018/1104/c18737a137414/page.htm"
+
+[[entries.results]]
+text = "第15名"
+tone = "rank"
 
 [[entries]]
 event = "InCTF"
