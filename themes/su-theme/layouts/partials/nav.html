@@ -1,77 +1,55 @@
-<header class="site-header" id="navbar">
-  <div class="site-header__inner">
-    <a class="site-header__logo" href="{{ "" | relLangURL }}">
-      <span class="site-header__title">{{ .Site.Title }}</span>
-    </a>
+{{- /* Header —— 结构与样式照搬 hugo-astro-paper layouts/partials/header.html
+       （桌面一行：标题 / 导航 / 搜索 / 主题；移动端收进汉堡菜单） */ -}}
+{{- $curr := .RelPermalink -}}
+{{- $searchOn := eq (.Site.Params.features.search | default "pagefind") "pagefind" -}}
 
-    <nav class="site-nav" id="site-nav" role="navigation" aria-label="Main">
-      <ul class="site-nav__list">
-        {{- $curr := .RelPermalink -}}
-        {{ range $index, $menu := .Site.Menus.main.ByWeight }}
-          {{ if $menu.HasChildren }}
-            {{- $parentActive := false -}}
-            {{- range $menu.Children -}}
-              {{- $childHref := .URL | relLangURL -}}
-              {{- if and $childHref (not (hasSuffix $childHref "/")) -}}
-                {{- $childHref = printf "%s/" $childHref -}}
-              {{- end -}}
-              {{- if or (eq $curr $childHref) (and $childHref (hasPrefix $curr $childHref)) -}}
-                {{- $parentActive = true -}}
-              {{- end -}}
-            {{- end -}}
-            <li class="site-nav__item site-nav__item--dropdown">
-              <button type="button" class="site-nav__link site-nav__link--parent{{ if $parentActive }} site-nav__link--active{{ end }}" aria-haspopup="true" aria-expanded="false">
-                <span>{{ $menu.Name }}</span>
-                <svg class="site-nav__chevron" width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true">
-                  <path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </button>
-              <ul class="site-nav__dropdown">
-                {{ range $menu.Children }}
-                  {{- $href := .URL | relLangURL -}}
-                  {{- $hrefSlash := $href -}}
-                  {{- if and $hrefSlash (not (hasSuffix $hrefSlash "/")) -}}
-                    {{- $hrefSlash = printf "%s/" $hrefSlash -}}
-                  {{- end -}}
-                  {{- $childActive := or (eq $curr $hrefSlash) (and $hrefSlash (hasPrefix $curr $hrefSlash)) -}}
-                  <li>
-                    <a class="site-nav__dropdown-link{{ if $childActive }} site-nav__dropdown-link--active{{ end }}" href="{{ $href }}"{{ if $childActive }} aria-current="page"{{ end }}>{{ .Name }}</a>
-                  </li>
-                {{ end }}
-              </ul>
-            </li>
-          {{ else }}
-            {{- $href := $menu.URL | relLangURL -}}
-            {{- $hrefSlash := $href -}}
-            {{- if and $hrefSlash (not (hasSuffix $hrefSlash "/")) -}}
-              {{- $hrefSlash = printf "%s/" $hrefSlash -}}
-            {{- end -}}
-            {{- $active := or (eq $curr $hrefSlash) (and $hrefSlash (hasPrefix $curr $hrefSlash)) -}}
-            <li class="site-nav__item">
-              <a class="site-nav__link{{ if $active }} site-nav__link--active{{ end }}" href="{{ $href }}"{{ if $active }} aria-current="page"{{ end }}>
-                <span>{{ $menu.Name }}</span>
-              </a>
-            </li>
-          {{ end }}
-        {{ end }}
+<a id="skip-to-content" class="skip-link" href="#main-content">Skip to content</a>
+
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="site-title" href="{{ "" | relLangURL }}">{{ .Site.Title }}</a>
+
+    <nav id="nav-menu" class="nav-menu" aria-label="Main">
+      <button
+        id="menu-btn"
+        class="menu-btn focus-outline"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="menu-items"
+        data-label-open="Open menu"
+        data-label-close="Close menu"
+      >
+        <span id="close-icon" class="hidden">{{ partial "icon.html" "IconX" }}</span>
+        <span id="menu-icon">{{ partial "icon.html" "IconMenuDeep" }}</span>
+      </button>
+
+      <ul id="menu-items" class="menu-items hidden">
+        {{- range .Site.Menus.main.ByWeight }}
+          {{- $href := .URL | relLangURL -}}
+          {{- $hrefSlash := $href -}}
+          {{- if and $hrefSlash (not (hasSuffix $hrefSlash "/")) }}{{ $hrefSlash = printf "%s/" $hrefSlash }}{{ end -}}
+          {{- $active := or (eq $curr $hrefSlash) (and $hrefSlash (hasPrefix $curr $hrefSlash)) }}
+        <li class="menu-col-span">
+          <a href="{{ $href }}" class="nav-link{{ if $active }} active-nav{{ end }}"{{ if $active }} aria-current="page"{{ end }}>{{ .Name }}</a>
+        </li>
+        {{- end }}
+
+        {{- if $searchOn }}
+        <li class="menu-col-span-half">
+          <button id="search-btn" type="button" class="search-link focus-outline" title="Search" aria-label="Search">
+            {{ partial "icon.html" "IconSearch" }}
+            <span class="sr-only">Search</span>
+          </button>
+        </li>
+        {{- end }}
+
+        <li class="menu-col-span-half theme-item">
+          <button id="theme-btn" class="theme-btn focus-outline" title="Toggle theme" aria-label="Toggle theme" aria-live="polite">
+            {{ partial "icon.html" "IconMoon" }}
+            {{ partial "icon.html" "IconSunHigh" }}
+          </button>
+        </li>
       </ul>
     </nav>
-
-    <div class="site-header__actions">
-      {{- if eq (.Site.Params.features.search | default "pagefind") "pagefind" }}
-      <button class="nav-icon-btn focus-outline" id="search-btn" type="button" aria-label="Search" title="Search (⌘K)">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-      </button>
-      {{- end }}
-
-      <button class="nav-icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle theme" aria-live="polite">
-        <svg class="theme-toggle__sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-        </svg>
-        <svg class="theme-toggle__moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
-        </svg>
-      </button>
-    </div>
   </div>
 </header>

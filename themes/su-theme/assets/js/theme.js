@@ -11,7 +11,7 @@
 
   function reflect() {
     root.setAttribute("data-theme", value);
-    var btn = document.getElementById("theme-toggle");
+    var btn = document.getElementById("theme-btn");
     if (btn) {
       btn.setAttribute("aria-label", value === "dark" ? "Switch to light theme" : "Switch to dark theme");
       btn.setAttribute("aria-live", "polite");
@@ -24,7 +24,7 @@
   reflect();
 
   document.addEventListener("click", function (e) {
-    var btn = e.target.closest && e.target.closest("#theme-toggle");
+    var btn = e.target.closest && e.target.closest("#theme-btn");
     if (!btn) return;
     e.preventDefault();
     value = value === "dark" ? "light" : "dark";

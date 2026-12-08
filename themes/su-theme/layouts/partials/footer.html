@@ -53,7 +53,7 @@ document.addEventListener("DOMContentLoaded", function() {
 {{- /* 站点脚本（照搬参考主题的分包方式）：
        基础 = theme + nav + search；文章页追加 post + toc-fade。
        只拼接真实存在的资源，缺文件时不会让 resources.Concat 报错。 */ -}}
-{{- $names := slice "js/theme.js" "js/nav.js" -}}
+{{- $names := slice "js/theme.js" "js/app.js" -}}
 {{- if eq (.Site.Params.features.search | default "pagefind") "pagefind" -}}
   {{- $names = $names | append "js/search.js" -}}
 {{- end -}}

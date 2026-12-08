@@ -10,9 +10,13 @@
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
-  <div class="page-shell{{ block "shell" . }} page-shell--prose{{ end }}">
+  {{- $isPost := and .IsPage (in .Site.Params.mainSections .Section) }}
+  <div class="site-header-wrap{{ if $isPost }} site-header-wrap--wide{{ end }}">
     {{ partial "nav.html" . }}
-    <main id="main-content">
+  </div>
+  <div class="page-shell{{ block "shell" . }} page-shell--prose{{ end }}">
+    {{- /* 文章页不写 data-backurl，返回按钮才能记住来路（与参考主题一致） */}}
+    <main id="main-content"{{ if not $isPost }} data-backurl="{{ .RelPermalink }}"{{ end }}>
       {{ block "main" . }}{{ end }}
     </main>
     {{ partial "footer.html" . }}
