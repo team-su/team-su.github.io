@@ -158,15 +158,11 @@ p, li, dd, dt, blockquote, figcaption { overflow-wrap: break-word; word-break: b
 }
 .page-shell--roster > main { flex: 0 0 auto; }
 
-/* header 独立成栏：桌面 48rem、文章页 52rem（与参考主题一致），
-   不再受首页 36rem / 成员页 38rem 的窄内容栏挤压 */
-.site-header-wrap {
-  width: 100%;
-  max-width: 48rem;
-  margin: 0 auto;
-  padding: 20px 24px 0;
+/* header 的容器查询槽：首页 36rem / 成员页 38rem 的窄栏里自动收紧导航 */
+.header-slot {
+  container-type: inline-size;
+  container-name: header;
 }
-.site-header-wrap--wide { max-width: 52rem; }
 
 .site-header { view-transition-name: site-header; }
 
@@ -218,8 +214,7 @@ p, li, dd, dt, blockquote, figcaption { overflow-wrap: break-word; word-break: b
   width: 100%;
   align-items: baseline;
   justify-content: space-between;
-  border-bottom: 1px solid var(--border);
-  padding-block: 1rem;
+  padding: 0 0 28px;
 }
 
 @media (min-width: 640px) {
@@ -229,7 +224,6 @@ p, li, dd, dt, blockquote, figcaption { overflow-wrap: break-word; word-break: b
 
   .site-header-inner {
     align-items: center;
-    padding-block: 1.5rem;
   }
 }
 
@@ -264,14 +258,13 @@ p, li, dd, dt, blockquote, figcaption { overflow-wrap: break-word; word-break: b
     justify-content: flex-end;
   }
 
-  /* 本站内容栏（36–52rem）比参考站的 48rem 窄，导航排布相应收紧 */
   .menu-items {
     flex-wrap: nowrap;
+    column-gap: 0.9rem;
   }
   .nav-link {
     font-size: 0.8125rem;
-    white-space: nowrap;
-    padding: 0.25rem 0.4rem;
+    padding: 0.25rem 0.3rem;
   }
 }
 
@@ -512,6 +505,22 @@ p, li, dd, dt, blockquote, figcaption { overflow-wrap: break-word; word-break: b
 }
 
 /* theme toggle — matches the other nav icon buttons */
+/* 栏宽不足 44rem 时（首页/成员页）收紧导航，保证单行不折 */
+@container header (max-width: 38rem) {
+  .site-title { font-size: 1rem; }
+  .menu-items { column-gap: 0.55rem; }
+  .nav-link { font-size: 0.8125rem; padding: 0.2rem 0.2rem; }
+  .search-link { width: 1.75rem; height: 1.75rem; }
+  .theme-btn { width: 1.75rem; height: 1.75rem; padding: 0; }
+  .search-link .icon-tabler-search,
+  .theme-btn svg { width: 1.25rem; height: 1.25rem; }
+}
+
+@container header (min-width: 44rem) {
+  .menu-items { column-gap: 1.25rem; }
+  .nav-link { font-size: 1rem; padding: 0.25rem 0.5rem; }
+}
+
 .theme-item {
   display: flex;
   align-items: center;
