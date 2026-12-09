@@ -11,7 +11,13 @@
     {{- /* 文章页不写 data-backurl，返回按钮才能记住来路（与参考主题一致） */}}
     <main id="main-content"{{ if not $isPost }} data-backurl="{{ .RelPermalink }}"{{ end }}>
       {{- if not .IsHome }}
-      {{ partial "breadcrumb.html" (dict "crumbs" (slice) "current" .Title) }}
+      {{- /* 面包屑用导航里的名字（Honors / About），而不是页面 h1 标题 */ -}}
+      {{- $crumb := .Title -}}
+      {{- $here := strings.TrimSuffix "/" .RelPermalink -}}
+      {{- range .Site.Menus.main -}}
+        {{- if eq (strings.TrimSuffix "/" (.URL | relLangURL)) $here }}{{ $crumb = .Name }}{{ end -}}
+      {{- end }}
+      {{ partial "breadcrumb.html" (dict "crumbs" (slice) "current" $crumb) }}
       {{- end }}
       {{ block "main" . }}{{ end }}
     </main>
