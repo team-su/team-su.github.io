@@ -548,13 +548,13 @@ tone = "silver"
 
 [[entries]]
 event = "第五届“强网”拟态防御国际精英挑战赛"
+stage = "决赛"
 date = "2022.12.15–12.18"
 sort = "2022.12.15"
 location = "南京"
 source = "https://www.asmag.com.cn/news/202212/111197.html"
 
 [[entries.results]]
-stage = "决赛"
 text = "二等奖"
 tone = "silver"
 
