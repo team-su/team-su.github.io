@@ -737,8 +737,10 @@ tone = "rank"
 
 [[entries]]
 event = "XCTF SCTF 2019"
+date = "2019.6.22-6.24"
 sort = "2019.00.00"
 location = "Online"
+source = "https://xz.aliyun.com/news/5109"
 
 [[entries.results]]
 text = "亚军"
@@ -767,17 +769,6 @@ text = "第6名"
 tone = "rank"
 
 [[entries]]
-event = "XCTF SCTF 2018"
-date = "2018.06.19–20"
-sort = "2018.06.19"
-location = "Online"
-source = "https://www.ichunqiu.com/competition/detail/151"
-
-[[entries.results]]
-text = "第8名"
-tone = "rank"
-
-[[entries]]
 event = "XCTF WHCTF 2017"
 date = "2017.09.16–09.17"
 sort = "2017.09.16"
@@ -785,7 +776,7 @@ location = "Online"
 source = "https://www.anquanke.com/post/id/86858"
 
 [[entries.results]]
-text = "第4名"
+text = "第5名"
 tone = "rank"
 
 [[entries]]
