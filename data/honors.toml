@@ -152,16 +152,6 @@ text = "第5名"
 tone = "rank"
 
 [[entries]]
-event = "CTFTIME TOP 50"
-date = "2025"
-sort = "2025.12.31"
-source = "https://ctftime.org/stats/2025"
-
-[[entries.results]]
-text = "第36名"
-tone = "rank"
-
-[[entries]]
 event = "HKCERTCTF Quals"
 date = "2025.12.19–21"
 sort = "2025.12.19"
