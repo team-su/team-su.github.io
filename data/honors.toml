@@ -394,6 +394,18 @@ text = "三等奖 · 第18名"
 tone = "bronze"
 
 [[entries]]
+event = "第六届“强网”拟态防御国际精英挑战赛"
+stage = "决赛"
+date = "2023.12.06–12.09"
+sort = "2023.12.06"
+location = "南京"
+source = "https://local.cctv.com/2023/12/12/ARTIOcLdC7Xt7r6Mfm15m5ev231212.shtml"
+
+[[entries.results]]
+text = "优胜奖"
+tone = "rank"
+
+[[entries]]
 event = "XCTF TPCTF 2023"
 date = "2023.11.25–27"
 sort = "2023.11.25"
